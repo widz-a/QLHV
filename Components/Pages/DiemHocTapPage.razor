@@ -18,13 +18,6 @@
 <RadzenTabs RenderMode="TabRenderMode.Client">
     <Tabs>
         <RadzenTabsItem Text="1. Bảng điểm theo Lớp học phần" Icon="grading">
-            <div class="formula-banner" style="margin-top:10px">
-                <strong>Quy tắc tự động tính điểm:</strong>
-                Điểm BP = <code>(KTTX + TH + 2×GHP)/4</code> (môn có TH) hoặc <code>(KTTX + 2×GHP)/3</code> (môn không TH) •
-                Điểm HP = <code>BP×0,4 + CP×60%</code> • Làm tròn cuối mỗi loại điểm tới bội số <code>0,5</code>
-                (<code>&lt;0,25 → 0</code>; <code>0,25..&lt;0,75 → 0,5</code>; <code>≥0,75 → 1,0</code>). Chưa có CP sẽ ẩn điểm HP.
-            </div>
-
             <div class="filter-bar">
                 @if (!Phien.LaHocVien)
                 {
@@ -49,13 +42,10 @@
             {
                 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:13px">
                     <span class="tag-badge tag-oxblood">Môn: @LopDangChon.TenMonHoc (@LopDangChon.MaMonHoc)</span>
-                    <span class="tag-badge tag-petrol">Số tín chỉ: @LopDangChon.SoTinChi TC</span>
+                    <span class="tag-badge tag-petrol">Số tín chỉ: @LopDangChon.SoTinChi</span>
                     <span class="tag-badge tag-amber">Hình thức thi CHP: @LopDangChon.HinhThucThiCuoiHocPhan</span>
                     <span class="tag-badge tag-neutral">
                         Ngày thi CHP: @(LopDangChon.NgayThiCuoiHocPhan?.ToString("dd/MM/yyyy") ?? "Chưa xếp lịch")
-                    </span>
-                    <span class="tag-badge tag-petrol">
-                        Công thức BP: @(LopDangChon.CoDiemTH ? "(KTTX + TH + 2×GHP) / 4" : "(KTTX + 2×GHP) / 3")
                     </span>
                 </div>
             }
@@ -111,7 +101,7 @@
                         </Template>
                     </RadzenDataGridColumn>
 
-                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm BP (Tự tính)" Width="120px">
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm BP" Width="120px">
                         <Template Context="d">
                             @if (d.DiemBP.HasValue)
                             {
@@ -124,7 +114,7 @@
                         </Template>
                     </RadzenDataGridColumn>
 
-                    <RadzenDataGridColumn TItem="DiemHocTap" Title="CP (Cuối HP)" Width="105px">
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm CHP" Width="105px">
                         <Template Context="d">
                             @if (Phien.LaCanBoHoacAdmin)
                             {
@@ -138,7 +128,7 @@
                         </Template>
                     </RadzenDataGridColumn>
 
-                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm HP (Tự tính)" Width="125px">
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm HP" Width="125px">
                         <Template Context="d">
                             @if (d.DiemCP.HasValue && d.DiemHP.HasValue)
                             {

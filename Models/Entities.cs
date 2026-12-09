@@ -2,15 +2,13 @@ namespace SchoolDashboard.Models;
 
 public class CauHinhTruong
 {
-    public string CoQuanChuQuan { get; set; } = "BỘ CÔNG AN";
     public string TenTruong { get; set; } = "HỌC VIỆN AN NINH NHÂN DÂN";
-    public string KyHieuTruong { get; set; } = "T01 - C500";
-    public string TenHeThong { get; set; } = "Hệ thống Quản lý Học viên và Điều hành Quân số";
-    public string TenPhongQuanLy { get; set; } = "Phòng Quản lý học viên (PQLHV)";
-    public string DiaChi { get; set; } = "125 Trần Phú, Văn Quán, Hà Đông, Hà Nội";
+    public string TenPhongQuanLy { get; set; } = "PHÒNG QUẢN LÝ HỌC VIÊN";
+    public string TenHeThong { get; set; } = "Hệ thống Quản lý Học viên";
     public string NamHocHienTai { get; set; } = "2025 - 2026";
     public int HocKyHienTai { get; set; } = 2;
     public string AnhNenDangNhap { get; set; } = "/Images/truong.jpg";
+    public string LogoTruong { get; set; } = "/Images/logo.jpg";
 }
 
 public static class CapQuyenHangSo

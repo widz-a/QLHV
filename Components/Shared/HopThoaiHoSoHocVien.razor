@@ -4,7 +4,7 @@
 
 <RadzenTabs RenderMode="TabRenderMode.Client">
     <Tabs>
-        <RadzenTabsItem Text="1. Lý lịch Học viên & Đảng - Ngành" Icon="badge">
+        <RadzenTabsItem Text="1. Thông tin cơ bản" Icon="badge">
             <div class="form-grid-3" style="margin-top:8px">
                 <div class="field-col">
                     <label class="field-label">Mã học viên *</label>
@@ -154,13 +154,10 @@
         </RadzenTabsItem>
 
         <RadzenTabsItem Text="3. Quân trang cấp phát" Icon="checkroom">
-            <div class="formula-banner" style="margin-top:8px">
-                Số đo quân trang phục vụ cấp phát trang phục Xuân - Hè, Thu - Đông, lễ phục và giày, mũ CAND theo định kỳ.
-            </div>
             <div class="form-grid-3">
                 <div class="field-col">
                     <label class="field-label">Cỡ quần áo cảnh phục *</label>
-                    <RadzenTextBox @bind-Value="hoSo.QuanTrang.CoQuanAo" Placeholder="VD: Số 3 (M), Số 4 (L), Số 5 (XL)" Style="width:100%" />
+                    <RadzenTextBox @bind-Value="hoSo.QuanTrang.CoQuanAo" Placeholder="VD: 3, 4, 5" Style="width:100%" />
                 </div>
                 <div class="field-col">
                     <label class="field-label">Cỡ giày da / giày vải *</label>
