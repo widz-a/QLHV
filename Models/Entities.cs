@@ -8,7 +8,7 @@ public class CauHinhTruong
     public string NamHocHienTai { get; set; } = "2025 - 2026";
     public int HocKyHienTai { get; set; } = 2;
     public string AnhNenDangNhap { get; set; } = "/Images/truong.jpg";
-    public string LogoTruong { get; set; } = "/Images/logo.jpg";
+    public string LogoTruong { get; set; } = "/Images/logo.png";
 }
 
 public static class CapQuyenHangSo
