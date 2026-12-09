@@ -76,7 +76,7 @@
         {
             <div class="field-col" style="min-width:175px">
                 <label class="field-label">Trung đội</label>
-                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                                 AllowClear="true" Placeholder="Tất cả trung đội" Change="@TaiDanhSach" Style="width:100%" />
             </div>
         }
@@ -97,7 +97,7 @@
             <RadzenDataGridColumn TItem="NghiTranhThu" Title="Học viên & Đơn vị" Width="180px">
                 <Template Context="n">
                     <strong>@n.HoVaTen</strong>
-                    <div style="font-size:11.5px;color:var(--ink-muted)">@n.MaHocVien • @n.MaTrungDoi (@n.TenTieuDoi)</div>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">@n.MaHocVien • @n.MaTieuDoiHienThi</div>
                 </Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="NghiTranhThu" Title="Thời gian nghỉ" Width="145px">

@@ -69,7 +69,7 @@
         {
             <div class="field-col" style="min-width:180px">
                 <label class="field-label">Trung đội</label>
-                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                                 AllowClear="true" Placeholder="Tất cả trung đội" Change="@TaiDuLieu" Style="width:100%" />
             </div>
         }
@@ -100,7 +100,7 @@
             <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Học viên" Width="185px">
                 <Template Context="k">
                     <strong>@k.HoVaTen</strong>
-                    <div style="font-size:11.5px;color:var(--ink-muted)">@k.MaHocVien • @k.MaTrungDoi (@k.TenTieuDoi)</div>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">@k.MaHocVien • @k.MaTrungDoi</div>
                 </Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Hình thức & Số QĐ" Width="210px">

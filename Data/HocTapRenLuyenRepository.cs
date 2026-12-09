@@ -58,7 +58,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
             SELECT lhp.MaLopHocPhan, lhp.MaMonHoc, mh.TenMonHoc, mh.SoTinChi, mh.CoDiemTH,
-                   lhp.MaTrungDoi, td.TenTrungDoi, lhp.NamHoc, lhp.HocKy,
+                   lhp.MaTrungDoi, td.MaTrungDoi, lhp.NamHoc, lhp.HocKy,
                    lhp.HinhThucThiCuoiHocPhan, lhp.NgayThiCuoiHocPhan
             FROM LopHocPhanTrungDoi lhp
             INNER JOIN MonHoc mh ON mh.MaMonHoc = lhp.MaMonHoc
@@ -78,7 +78,6 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
                 SoTinChi = r.GetInt32(3),
                 CoDiemTH = r.GetBoolean(4),
                 MaTrungDoi = r.GetString(5),
-                TenTrungDoi = r.GetString(6),
                 NamHoc = r.GetString(7),
                 HocKy = r.GetInt32(8),
                 HinhThucThiCuoiHocPhan = r.GetString(9),
@@ -122,14 +121,14 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT ISNULL(d.MaDiem, 0), lhp.MaLopHocPhan, hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, a.TenTieuDoi,
+            SELECT ISNULL(d.MaDiem, 0), lhp.MaLopHocPhan, hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, hv.MaTieuDoi,
                    mh.MaMonHoc, mh.TenMonHoc, mh.SoTinChi, mh.CoDiemTH,
                    lhp.NamHoc, lhp.HocKy, lhp.HinhThucThiCuoiHocPhan, lhp.NgayThiCuoiHocPhan,
                    d.DiemKTTX, d.DiemTH, d.DiemGHP, d.DiemCP
             FROM LopHocPhanTrungDoi lhp
             INNER JOIN MonHoc mh ON mh.MaMonHoc = lhp.MaMonHoc
             INNER JOIN HocVien hv ON hv.MaTrungDoi = lhp.MaTrungDoi
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             LEFT JOIN DiemHocTap d ON d.MaLopHocPhan = lhp.MaLopHocPhan AND d.MaHocVien = hv.MaHocVien
             WHERE lhp.MaLopHocPhan = @lhp
               AND (@hv IS NULL OR hv.MaHocVien = @hv)
@@ -158,7 +157,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
                 MaHocVien = r.GetString(2),
                 HoVaTen = r.GetString(3),
                 MaTrungDoi = r.GetString(4),
-                TenTieuDoi = r.GetString(5),
+                MaTieuDoi = r.GetInt32(5),
                 MaMonHoc = r.GetString(6),
                 TenMonHoc = r.GetString(7),
                 SoTinChi = r.GetInt32(8),
@@ -215,12 +214,12 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
 
     // ==================== ĐIỂM RÈN LUYỆN (3 CẤP: AT/AP -> BT/BP -> GVCN) ====================
 
-    public List<DiemRenLuyenThang> LayDiemRenLuyenThang(string maTrungDoi, string namHoc, int hocKy, int thang, string? maTieuDoi = null)
+    public List<DiemRenLuyenThang> LayDiemRenLuyenThang(string maTrungDoi, string namHoc, int hocKy, int thang, int? maTieuDoi = null)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT ISNULL(drl.MaDRL, 0), hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.TenTrungDoi,
-                   hv.MaTieuDoi, a.TenTieuDoi, hv.MaChucVu,
+            SELECT ISNULL(drl.MaDRL, 0), hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.MaTrungDoi,
+                   hv.MaTieuDoi, a.MaTieuDoi, hv.MaChucVu,
                    drl.DiemTieuDoiDeXuat, ISNULL(drl.NhanXetTieuDoi, N''),
                    drl.DiemTrungDoiXet, ISNULL(drl.NhanXetTrungDoi, N''),
                    drl.DiemGVCNXacNhan, ISNULL(drl.NhanXetGVCN, N''),
@@ -229,7 +228,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
                    ISNULL(drl.Nam, YEAR(GETDATE()))
             FROM HocVien hv
             INNER JOIN TrungDoi td ON td.MaTrungDoi = hv.MaTrungDoi
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             LEFT JOIN DiemRenLuyenThang drl ON drl.MaHocVien = hv.MaHocVien
                 AND drl.NamHoc = @nh AND drl.HocKy = @hk AND drl.Thang = @th
             WHERE hv.MaTrungDoi = @td
@@ -240,7 +239,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
         cmd.Parameters.AddWithValue("@nh", namHoc);
         cmd.Parameters.AddWithValue("@hk", hocKy);
         cmd.Parameters.AddWithValue("@th", thang);
-        cmd.Parameters.AddWithValue("@a", string.IsNullOrWhiteSpace(maTieuDoi) ? DBNull.Value : maTieuDoi);
+        cmd.Parameters.AddWithValue("@a", (object?)maTieuDoi ?? DBNull.Value);
 
         using var r = cmd.ExecuteReader();
         var ds = new List<DiemRenLuyenThang>();
@@ -251,9 +250,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
                 MaHocVien = r.GetString(1),
                 HoVaTen = r.GetString(2),
                 MaTrungDoi = r.GetString(3),
-                TenTrungDoi = r.GetString(4),
-                MaTieuDoi = r.GetString(5),
-                TenTieuDoi = r.GetString(6),
+                MaTieuDoi = r.GetInt32(5),
                 MaChucVu = KetNoiCSDL.DocChuoiNull(r, 7),
                 NamHoc = namHoc,
                 HocKy = hocKy,
@@ -364,19 +361,17 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
         }
 
         // 2. Tải danh sách học viên
-        var dsHocVien = new List<(string MaHV, string HoTen, string MaTD, string TenTD, string TenA, string? ChucVu)>();
+        var dsHocVien = new List<(string MaHV, string HoTen, string MaTD, int MaTieuDoi, string? ChucVu)>();
         using (var hvCmd = new SqlCommand("""
-            SELECT hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.TenTrungDoi, a.TenTieuDoi, hv.MaChucVu
+            SELECT hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, hv.MaTieuDoi, hv.MaChucVu
             FROM HocVien hv
-            INNER JOIN TrungDoi td ON td.MaTrungDoi = hv.MaTrungDoi
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
             WHERE (@td IS NULL OR hv.MaTrungDoi = @td)
             """, conn))
         {
             hvCmd.Parameters.AddWithValue("@td", string.IsNullOrWhiteSpace(maTrungDoi) ? DBNull.Value : maTrungDoi);
             using var hr = hvCmd.ExecuteReader();
             while (hr.Read())
-                dsHocVien.Add((hr.GetString(0), hr.GetString(1), hr.GetString(2), hr.GetString(3), hr.GetString(4), KetNoiCSDL.DocChuoiNull(hr, 5)));
+                dsHocVien.Add((hr.GetString(0), hr.GetString(1), hr.GetString(2), hr.GetInt32(3), KetNoiCSDL.DocChuoiNull(hr, 4)));
         }
 
         // 3. Tải tất cả điểm rèn luyện đã được GVCN xác nhận
@@ -433,8 +428,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
                 MaHocVien = hv.MaHV,
                 HoVaTen = hv.HoTen,
                 MaTrungDoi = hv.MaTD,
-                TenTrungDoi = hv.TenTD,
-                TenTieuDoi = hv.TenA,
+                MaTieuDoi = hv.MaTieuDoi,
                 MaChucVu = hv.ChucVu,
                 NamHocDangXem = namHocXem,
                 DiemHocKy1 = hk1,
@@ -457,12 +451,12 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT kt.MaHoSo, kt.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.TenTrungDoi, a.TenTieuDoi,
+            SELECT kt.MaHoSo, kt.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.MaTrungDoi, a.MaTieuDoi,
                    kt.LoaiHoSo, kt.HinhThuc, kt.SoQuyetDinh, kt.NgayQuyetDinh, kt.CapQuyetDinh, kt.NoiDung
             FROM KhenThuongKyLuat kt
             INNER JOIN HocVien hv ON hv.MaHocVien = kt.MaHocVien
             INNER JOIN TrungDoi td ON td.MaTrungDoi = hv.MaTrungDoi
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             WHERE (@td IS NULL OR hv.MaTrungDoi = @td)
               AND (@loai IS NULL OR kt.LoaiHoSo = @loai)
               AND (@hv IS NULL OR kt.MaHocVien = @hv)
@@ -481,8 +475,7 @@ public class HocTapRenLuyenRepository(KetNoiCSDL db)
                 MaHocVien = r.GetString(1),
                 HoVaTen = r.GetString(2),
                 MaTrungDoi = r.GetString(3),
-                TenTrungDoi = r.GetString(4),
-                TenTieuDoi = r.GetString(5),
+                MaTieuDoi = r.GetInt32(5),
                 LoaiHoSo = r.GetString(6),
                 HinhThuc = r.GetString(7),
                 SoQuyetDinh = r.GetString(8),

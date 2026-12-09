@@ -194,7 +194,7 @@ public class HoSoDonViRepository(KetNoiCSDL db)
         using var cmd = new SqlCommand("""
             SELECT cb.MaCanBo, cb.HoVaTen, cb.CapBac, cb.LoaiCanBo, cb.ChucVuCongTac, cb.DonVi, cb.SoDienThoai,
                    tk.TenDangNhap, tk.Email,
-                   ISNULL((SELECT STRING_AGG(td.TenTrungDoi, N', ') FROM TrungDoi td WHERE td.MaGVCN = cb.MaCanBo), N'')
+                   ISNULL((SELECT STRING_AGG(td.MaTrungDoi, N', ') FROM TrungDoi td WHERE td.MaGVCN = cb.MaCanBo), N'')
             FROM CanBoPQLHV cb
             LEFT JOIN TaiKhoan tk ON tk.MaCanBo = cb.MaCanBo
             ORDER BY CASE WHEN cb.LoaiCanBo = N'LanhDaoPQLHV' THEN 0 ELSE 1 END, cb.MaCanBo
@@ -213,7 +213,7 @@ public class HoSoDonViRepository(KetNoiCSDL db)
                 SoDienThoai = r.GetString(6),
                 TenDangNhap = KetNoiCSDL.DocChuoiNull(r, 7),
                 EmailTaiKhoan = KetNoiCSDL.DocChuoiNull(r, 8),
-                CacTrungDoiChuNhiem = r.GetString(9)
+                MaCacTrungDoiChuNhiem = r.GetString(9)
             });
         return ds;
     }
@@ -271,7 +271,7 @@ public class HoSoDonViRepository(KetNoiCSDL db)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT td.MaTrungDoi, td.TenTrungDoi, td.TenKhoaHoc, td.CacNamHoc, td.MaGVCN,
+            SELECT td.MaTrungDoi, td.TenKhoaHoc, td.CacNamHoc, td.MaGVCN,
                    CASE WHEN cb.MaCanBo IS NOT NULL THEN cb.CapBac + N' ' + cb.HoVaTen ELSE NULL END,
                    (SELECT COUNT(1) FROM HocVien hv WHERE hv.MaTrungDoi = td.MaTrungDoi),
                    (SELECT COUNT(1) FROM TieuDoi a WHERE a.MaTrungDoi = td.MaTrungDoi)
@@ -285,13 +285,12 @@ public class HoSoDonViRepository(KetNoiCSDL db)
             ds.Add(new TrungDoi
             {
                 MaTrungDoi = r.GetString(0),
-                TenTrungDoi = r.GetString(1),
-                TenKhoaHoc = r.GetString(2),
-                CacNamHoc = r.GetString(3),
-                MaGVCN = KetNoiCSDL.DocChuoiNull(r, 4),
-                TenGVCN = KetNoiCSDL.DocChuoiNull(r, 5),
-                TongQuanSo = r.GetInt32(6),
-                SoTieuDoi = r.GetInt32(7)
+                TenKhoaHoc = r.GetString(1),
+                CacNamHoc = r.GetString(2),
+                MaGVCN = KetNoiCSDL.DocChuoiNull(r, 3),
+                TenGVCN = KetNoiCSDL.DocChuoiNull(r, 4),
+                TongQuanSo = r.GetInt32(5),
+                SoTieuDoi = r.GetInt32(6)
             });
         return ds;
     }
@@ -300,19 +299,18 @@ public class HoSoDonViRepository(KetNoiCSDL db)
     {
         if (!phien.LaCanBoHoacAdmin)
             return (false, "Bạn không có quyền chỉnh sửa Trung đội.");
-        if (string.IsNullOrWhiteSpace(td.MaTrungDoi) || string.IsNullOrWhiteSpace(td.TenTrungDoi))
-            return (false, "Mã trung đội và Tên trung đội không được để trống.");
+        if (string.IsNullOrWhiteSpace(td.MaTrungDoi))
+            return (false, "Mã trung đội không được để trống.");
 
         using var conn = db.MoKetNoi();
         string sql = laThemMoi
-            ? "INSERT INTO TrungDoi (MaTrungDoi, TenTrungDoi, TenKhoaHoc, CacNamHoc, MaGVCN) VALUES (@m, @t, @k, @nh, @gv)"
-            : "UPDATE TrungDoi SET TenTrungDoi=@t, TenKhoaHoc=@k, CacNamHoc=@nh, MaGVCN=@gv WHERE MaTrungDoi=@m";
+            ? "INSERT INTO TrungDoi (MaTrungDoi, TenKhoaHoc, CacNamHoc, MaGVCN) VALUES (@m, @k, @nh, @gv)"
+            : "UPDATE TrungDoi SET TenKhoaHoc=@k, CacNamHoc=@nh, MaGVCN=@gv WHERE MaTrungDoi=@m";
         try
         {
             using var cmd = new SqlCommand(sql, conn);
             var maTD = td.MaTrungDoi.Trim().ToUpperInvariant();
             cmd.Parameters.AddWithValue("@m", maTD);
-            cmd.Parameters.AddWithValue("@t", td.TenTrungDoi.Trim());
             cmd.Parameters.AddWithValue("@k", td.TenKhoaHoc.Trim());
             cmd.Parameters.AddWithValue("@nh", td.CacNamHoc.Trim());
             cmd.Parameters.AddWithValue("@gv", string.IsNullOrWhiteSpace(td.MaGVCN) ? DBNull.Value : td.MaGVCN);
@@ -324,9 +322,8 @@ public class HoSoDonViRepository(KetNoiCSDL db)
                 for (int i = 1; i <= 3; i++)
                 {
                     using var insTD = new SqlCommand(
-                        "INSERT INTO TieuDoi (MaTieuDoi, TenTieuDoi, MaTrungDoi, ThuTu) VALUES (@ma, @ten, @td, @tt)", conn);
-                    insTD.Parameters.AddWithValue("@ma", $"{maTD}-A{i}");
-                    insTD.Parameters.AddWithValue("@ten", $"Tiểu đội {i}");
+                        "INSERT INTO TieuDoi (MaTieuDoi, MaTrungDoi, ThuTu) VALUES (@ma, @td, @tt)", conn);
+                    insTD.Parameters.AddWithValue("@ma", i);
                     insTD.Parameters.AddWithValue("@td", maTD);
                     insTD.Parameters.AddWithValue("@tt", i);
                     insTD.ExecuteNonQuery();
@@ -345,8 +342,8 @@ public class HoSoDonViRepository(KetNoiCSDL db)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT a.MaTieuDoi, a.TenTieuDoi, a.MaTrungDoi, td.TenTrungDoi, a.ThuTu,
-                   (SELECT COUNT(1) FROM HocVien hv WHERE hv.MaTieuDoi = a.MaTieuDoi)
+            SELECT a.MaTieuDoi, a.MaTrungDoi, a.ThuTu,
+                   (SELECT COUNT(1) FROM HocVien hv WHERE hv.MaTieuDoi = a.MaTieuDoi AND hv.MaTrungDoi = a.MaTrungDoi)
             FROM TieuDoi a
             INNER JOIN TrungDoi td ON td.MaTrungDoi = a.MaTrungDoi
             WHERE (@td IS NULL OR a.MaTrungDoi = @td)
@@ -358,12 +355,10 @@ public class HoSoDonViRepository(KetNoiCSDL db)
         while (r.Read())
             ds.Add(new TieuDoi
             {
-                MaTieuDoi = r.GetString(0),
-                TenTieuDoi = r.GetString(1),
-                MaTrungDoi = r.GetString(2),
-                TenTrungDoi = r.GetString(3),
-                ThuTu = r.GetInt32(4),
-                QuanSo = r.GetInt32(5)
+                MaTieuDoi = r.GetInt32(0),
+                MaTrungDoi = r.GetString(1),
+                ThuTu = r.GetInt32(2),
+                QuanSo = r.GetInt32(3)
             });
         return ds;
     }
@@ -371,16 +366,15 @@ public class HoSoDonViRepository(KetNoiCSDL db)
     public (bool ThanhCong, string ThongBao) ThemTieuDoi(ThongTinPhienDangNhap phien, TieuDoi a)
     {
         if (!phien.LaCanBoHoacAdmin) return (false, "Không đủ quyền thêm Tiểu đội.");
-        if (string.IsNullOrWhiteSpace(a.MaTieuDoi) || string.IsNullOrWhiteSpace(a.TenTieuDoi) || string.IsNullOrWhiteSpace(a.MaTrungDoi))
-            return (false, "Vui lòng điền đầy đủ Mã tiểu đội, Tên tiểu đội và Trung đội.");
+        if (a.MaTieuDoi <= 0 || string.IsNullOrWhiteSpace(a.MaTrungDoi))
+            return (false, "Vui lòng điền đầy đủ Mã tiểu đội và Trung đội.");
 
         try
         {
             using var conn = db.MoKetNoi();
             using var cmd = new SqlCommand(
-                "INSERT INTO TieuDoi (MaTieuDoi, TenTieuDoi, MaTrungDoi, ThuTu) VALUES (@m, @t, @td, @tt)", conn);
-            cmd.Parameters.AddWithValue("@m", a.MaTieuDoi.Trim().ToUpperInvariant());
-            cmd.Parameters.AddWithValue("@t", a.TenTieuDoi.Trim());
+                "INSERT INTO TieuDoi (MaTieuDoi, MaTrungDoi, ThuTu) VALUES (@m, @td, @tt)", conn);
+            cmd.Parameters.AddWithValue("@m", a.MaTieuDoi);
             cmd.Parameters.AddWithValue("@td", a.MaTrungDoi);
             cmd.Parameters.AddWithValue("@tt", a.ThuTu <= 0 ? 1 : a.ThuTu);
             cmd.ExecuteNonQuery();
@@ -394,18 +388,18 @@ public class HoSoDonViRepository(KetNoiCSDL db)
 
     // ==================== HỒ SƠ HỌC VIÊN, THÂN NHÂN GIA ĐÌNH & QUÂN TRANG ====================
 
-    public List<HocVien> LayDanhSachHocVien(string? maTrungDoi = null, string? maTieuDoi = null, string? tuKhoa = null)
+    public List<HocVien> LayDanhSachHocVien(string? maTrungDoi = null, int? maTieuDoi = null, string? tuKhoa = null)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
             SELECT hv.MaHocVien, hv.HoVaTen, hv.NgaySinh, hv.GioiTinh, hv.DanToc, hv.QueQuan, hv.DiaChiThuongTru,
-                   hv.SoCCCD, hv.SoDienThoai, hv.MaTieuDoi, a.TenTieuDoi, hv.MaTrungDoi, td.TenTrungDoi, td.TenKhoaHoc,
+                   hv.SoCCCD, hv.SoDienThoai, hv.MaTieuDoi, a.MaTieuDoi, hv.MaTrungDoi, td.MaTrungDoi, td.TenKhoaHoc,
                    hv.MaChucVu, cv.TenChucVu, hv.NgayVaoDangDuBi, hv.NgayVaoDangChinhThuc,
                    hv.DiaPhuongTuyenSinh, hv.MaDoiTuongTuyenSinh, dt.TenDoiTuong, hv.NgayVaoNganh, hv.HeSoLuong,
                    tk.TenDangNhap, tk.Email,
                    ISNULL(qt.CoQuanAo, N'Số 4'), ISNULL(qt.CoGiay, N'41'), ISNULL(qt.CoMu, N'57')
             FROM HocVien hv
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             INNER JOIN TrungDoi td ON td.MaTrungDoi = hv.MaTrungDoi
             INNER JOIN DanhMucDoiTuongTuyenSinh dt ON dt.MaDoiTuong = hv.MaDoiTuongTuyenSinh
             LEFT JOIN DanhMucChucVu cv ON cv.MaChucVu = hv.MaChucVu
@@ -417,7 +411,7 @@ public class HoSoDonViRepository(KetNoiCSDL db)
             ORDER BY hv.MaTrungDoi, a.ThuTu, hv.MaHocVien
             """, conn);
         cmd.Parameters.AddWithValue("@td", string.IsNullOrWhiteSpace(maTrungDoi) ? DBNull.Value : maTrungDoi);
-        cmd.Parameters.AddWithValue("@a", string.IsNullOrWhiteSpace(maTieuDoi) ? DBNull.Value : maTieuDoi);
+        cmd.Parameters.AddWithValue("@a", (object?)maTieuDoi ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@kw", string.IsNullOrWhiteSpace(tuKhoa) ? DBNull.Value : tuKhoa.Trim());
 
         var ds = new List<HocVien>();
@@ -437,10 +431,8 @@ public class HoSoDonViRepository(KetNoiCSDL db)
                     DiaChiThuongTru = r.GetString(6),
                     SoCCCD = r.GetString(7),
                     SoDienThoai = r.GetString(8),
-                    MaTieuDoi = r.GetString(9),
-                    TenTieuDoi = r.GetString(10),
+                    MaTieuDoi = r.GetInt32(9),
                     MaTrungDoi = r.GetString(11),
-                    TenTrungDoi = r.GetString(12),
                     TenKhoaHoc = r.GetString(13),
                     MaChucVu = KetNoiCSDL.DocChuoiNull(r, 14),
                     TenChucVu = KetNoiCSDL.DocChuoiNull(r, 15),
@@ -519,7 +511,7 @@ public class HoSoDonViRepository(KetNoiCSDL db)
 
         if (string.IsNullOrWhiteSpace(hv.MaHocVien) || string.IsNullOrWhiteSpace(hv.HoVaTen))
             return (false, "Mã học viên và Họ và tên là bắt buộc.");
-        if (string.IsNullOrWhiteSpace(hv.MaTrungDoi) || string.IsNullOrWhiteSpace(hv.MaTieuDoi))
+        if (string.IsNullOrWhiteSpace(hv.MaTrungDoi) || hv.MaTieuDoi <= 0)
             return (false, "Học viên (bao gồm cả BT, BP) bắt buộc phải thuộc một Trung đội và một Tiểu đội.");
 
         using var conn = db.MoKetNoi();

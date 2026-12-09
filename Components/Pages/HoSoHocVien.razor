@@ -27,13 +27,13 @@
         {
             <div class="field-col" style="min-width:190px">
                 <label class="field-label">Trung đội</label>
-                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                                 AllowClear="true" Placeholder="Tất cả trung đội" Change="@TaiDuLieu" Style="width:100%" />
             </div>
         }
         <div class="field-col" style="min-width:170px">
             <label class="field-label">Tiểu đội</label>
-            <RadzenDropDown @bind-Value="locTieuDoi" Data="@DsTieuDoiHienThi" TextProperty="TenTieuDoi" ValueProperty="MaTieuDoi"
+            <RadzenDropDown @bind-Value="locTieuDoi" Data="@DsTieuDoiHienThi" TextProperty="MaHienThi" ValueProperty="MaTieuDoi"
                             AllowClear="true" Placeholder="Tất cả tiểu đội" Change="@TaiDuLieu" Style="width:100%" />
         </div>
         <div class="field-col" style="flex:1;min-width:220px">
@@ -54,8 +54,8 @@
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="HocVien" Title="Đơn vị biên chế" Width="155px">
                 <Template Context="hv">
-                    <div><strong>@hv.MaTrungDoi</strong> (@hv.TenKhoaHoc)</div>
-                    <div style="font-size:12px;color:var(--c-petrol)">@hv.TenTieuDoi</div>
+                    <div><strong>@hv.MaTrungDoi</strong></div>
+                    <div style="font-size:12px;color:var(--c-petrol)">@hv.MaTieuDoiHienThi</div>
                 </Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="HocVien" Title="Chức vụ" Width="115px">
@@ -149,7 +149,7 @@
     private List<TrungDoi> dsTrungDoi = [];
     private List<TieuDoi> dsTieuDoi = [];
     private string? locTrungDoi;
-    private string? locTieuDoi;
+    private int? locTieuDoi;
     private string? tuKhoa;
 
     private bool DuocQuanLyTaiKhoanHocVien =>

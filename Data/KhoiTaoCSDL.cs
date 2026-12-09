@@ -126,40 +126,40 @@ public class KhoiTaoCSDL(IConfiguration config, IWebHostEnvironment env, ILogger
                 (N'CB04', N'Phạm Thu Hương', N'Đại úy', N'GVCN', N'Giáo viên chủ nhiệm (Chủ nhiệm trung đội)', N'Phòng Quản lý học viên', N'0988445566');
 
                 -- 5. Trung đội & Tiểu đội
-                INSERT INTO TrungDoi (MaTrungDoi, TenTrungDoi, TenKhoaHoc, CacNamHoc, MaGVCN) VALUES
-                (N'B9D56', N'Trung đội B9D56', N'Khóa D56', N'2024 - 2025; 2025 - 2026; 2026 - 2027; 2027 - 2028', N'CB03'),
-                (N'B10D56', N'Trung đội B10D56', N'Khóa D56', N'2024 - 2025; 2025 - 2026; 2026 - 2027; 2027 - 2028', N'CB04');
+                INSERT INTO TrungDoi (MaTrungDoi, TenKhoaHoc, CacNamHoc, MaGVCN) VALUES
+                (N'B9D56', N'Khóa D56', N'2024 - 2025; 2025 - 2026; 2026 - 2027; 2027 - 2028', N'CB03'),
+                (N'B10D56', N'Khóa D56', N'2024 - 2025; 2025 - 2026; 2026 - 2027; 2027 - 2028', N'CB04');
 
-                INSERT INTO TieuDoi (MaTieuDoi, TenTieuDoi, MaTrungDoi, ThuTu) VALUES
-                (N'B9D56-A1', N'Tiểu đội 1', N'B9D56', 1),
-                (N'B9D56-A2', N'Tiểu đội 2', N'B9D56', 2),
-                (N'B9D56-A3', N'Tiểu đội 3', N'B9D56', 3),
-                (N'B10D56-A1', N'Tiểu đội 1', N'B10D56', 1),
-                (N'B10D56-A2', N'Tiểu đội 2', N'B10D56', 2);
+                INSERT INTO TieuDoi (MaTieuDoi, MaTrungDoi, ThuTu) VALUES
+                (1, N'B9D56', 1),
+                (2, N'B9D56', 2),
+                (3, N'B9D56', 3),
+                (1, N'B10D56', 1),
+                (2, N'B10D56', 2);
 
                 -- 6. Hồ sơ Học viên (BT, BP vẫn thuộc biên chế của một tiểu đội)
                 INSERT INTO HocVien (MaHocVien, HoVaTen, NgaySinh, GioiTinh, DanToc, QueQuan, DiaChiThuongTru, SoCCCD, SoDienThoai,
                     MaTieuDoi, MaTrungDoi, MaChucVu, NgayVaoDangDuBi, NgayVaoDangChinhThuc, DiaPhuongTuyenSinh, MaDoiTuongTuyenSinh, NgayVaoNganh, HeSoLuong) VALUES
                 (N'B9D56001', N'Nguyễn Đức Anh', '2005-03-14', N'Nam', N'Kinh', N'Nam Trực, Nam Định', N'Số 18 Trần Hưng Đạo, TP. Nam Định', N'036205001234', N'0971001101',
-                    N'B9D56-A1', N'B9D56', N'BT', '2023-05-19', '2024-05-19', N'Công an tỉnh Nam Định', N'HSPT', '2024-09-05', 0.50),
+                    1, N'B9D56', N'BT', '2023-05-19', '2024-05-19', N'Công an tỉnh Nam Định', N'HSPT', '2024-09-05', 0.50),
                 (N'B9D56002', N'Vũ Minh Quân', '2003-08-22', N'Nam', N'Kinh', N'Đông Hưng, Thái Bình', N'Xã Đông Hợp, Đông Hưng, Thái Bình', N'034203004512', N'0971001102',
-                    N'B9D56-A2', N'B9D56', N'BP', '2023-02-03', '2024-02-03', N'Công an tỉnh Thái Bình', N'CSNV', '2022-02-15', 1.50),
+                    2, N'B9D56', N'BP', '2023-02-03', '2024-02-03', N'Công an tỉnh Thái Bình', N'CSNV', '2022-02-15', 1.50),
                 (N'B9D56003', N'Hoàng Gia Huy', '2006-01-19', N'Nam', N'Tày', N'Hòa An, Cao Bằng', N'Phường Sông Bằng, TP. Cao Bằng', N'004206002381', N'0971001103',
-                    N'B9D56-A1', N'B9D56', N'AT', '2025-05-19', NULL, N'Công an tỉnh Cao Bằng', N'HSPT', '2024-09-05', 0.40),
+                    1, N'B9D56', N'AT', '2025-05-19', NULL, N'Công an tỉnh Cao Bằng', N'HSPT', '2024-09-05', 0.40),
                 (N'B9D56004', N'Đặng Tuấn Kiệt', '2006-06-10', N'Nam', N'Kinh', N'Thanh Chương, Nghệ An', N'Phường Hưng Dũng, TP. Vinh, Nghệ An', N'040206008819', N'0971001104',
-                    N'B9D56-A1', N'B9D56', N'AP', NULL, NULL, N'Công an tỉnh Nghệ An', N'HSPT', '2024-09-05', 0.40),
+                    1, N'B9D56', N'AP', NULL, NULL, N'Công an tỉnh Nghệ An', N'HSPT', '2024-09-05', 0.40),
                 (N'B9D56005', N'Lương Thùy Linh', '2006-09-02', N'Nữ', N'Kinh', N'Yên Phong, Bắc Ninh', N'Phường Suối Hoa, TP. Bắc Ninh', N'027306005112', N'0971001105',
-                    N'B9D56-A1', N'B9D56', N'CHTHPN', '2025-03-26', NULL, N'Công an tỉnh Bắc Ninh', N'HSPT', '2024-09-05', 0.40),
+                    1, N'B9D56', N'CHTHPN', '2025-03-26', NULL, N'Công an tỉnh Bắc Ninh', N'HSPT', '2024-09-05', 0.40),
                 (N'B9D56006', N'Bùi Khánh Duy', '2001-11-28', N'Nam', N'Kinh', N'Hoằng Hóa, Thanh Hóa', N'Phường Đông Vệ, TP. Thanh Hóa', N'038201009124', N'0971001106',
-                    N'B9D56-A2', N'B9D56', N'AT', '2021-12-22', '2022-12-22', N'Công an tỉnh Thanh Hóa', N'CBDH', '2020-10-01', 4.20),
+                    2, N'B9D56', N'AT', '2021-12-22', '2022-12-22', N'Công an tỉnh Thanh Hóa', N'CBDH', '2020-10-01', 4.20),
                 (N'B9D56007', N'Phan Thanh Tùng', '2006-04-15', N'Nam', N'Kinh', N'Cẩm Xuyên, Hà Tĩnh', N'Thị trấn Cẩm Xuyên, Hà Tĩnh', N'042206003390', N'0971001107',
-                    N'B9D56-A2', N'B9D56', NULL, NULL, NULL, N'Công an tỉnh Hà Tĩnh', N'HSPT', '2024-09-05', 0.40),
+                    2, N'B9D56', NULL, NULL, NULL, N'Công an tỉnh Hà Tĩnh', N'HSPT', '2024-09-05', 0.40),
                 (N'B9D56008', N'Trịnh Bảo Ngọc', '2006-07-21', N'Nữ', N'Kinh', N'Vĩnh Tường, Vĩnh Phúc', N'Phường Liên Bảo, Vĩnh Yên, Vĩnh Phúc', N'026306007741', N'0971001108',
-                    N'B9D56-A3', N'B9D56', N'AT', NULL, NULL, N'Công an tỉnh Vĩnh Phúc', N'HSPT', '2024-09-05', 0.40),
+                    3, N'B9D56', N'AT', NULL, NULL, N'Công an tỉnh Vĩnh Phúc', N'HSPT', '2024-09-05', 0.40),
                 (N'B9D56009', N'Ngô Quốc Khánh', '2004-09-02', N'Nam', N'Mường', N'Lương Sơn, Hòa Bình', N'Thị trấn Lương Sơn, Hòa Bình', N'017204006215', N'0971001109',
-                    N'B9D56-A3', N'B9D56', N'BTCĐ', '2024-03-26', '2025-03-26', N'Bộ Tư lệnh Cảnh vệ', N'QD', '2023-03-01', 1.35),
+                    3, N'B9D56', N'BTCĐ', '2024-03-26', '2025-03-26', N'Bộ Tư lệnh Cảnh vệ', N'QD', '2023-03-01', 1.35),
                 (N'B10D56001', N'Đỗ Hải Đăng', '2005-12-05', N'Nam', N'Kinh', N'Hà Đông, Hà Nội', N'Phường Văn Quán, Hà Đông, Hà Nội', N'001205019928', N'0971001110',
-                    N'B10D56-A1', N'B10D56', N'BT', '2024-05-19', '2025-05-19', N'Công an TP. Hà Nội', N'HSPT', '2024-09-05', 0.50);
+                    1, N'B10D56', N'BT', '2024-05-19', '2025-05-19', N'Công an TP. Hà Nội', N'HSPT', '2024-09-05', 0.50);
 
                 -- 7. Quân trang học viên
                 INSERT INTO QuanTrangHocVien (MaHocVien, CoQuanAo, CoGiay, CoMu) VALUES
@@ -257,9 +257,9 @@ public class KhoiTaoCSDL(IConfiguration config, IWebHostEnvironment env, ILogger
                 (1, N'B9D56', 4, N'Thiếu tá Lê Hoàng Nam', N'Phân bổ đều cho 3 tiểu đội trực nội vụ và tuần tra');
 
                 INSERT INTO ChiTieuTrucTieuDoi (MaDot, MaTrungDoi, MaTieuDoi, SoLuongTrucGiao, NguoiGiao) VALUES
-                (1, N'B9D56', N'B9D56-A1', 2, N'Nguyễn Đức Anh (BT)'),
-                (1, N'B9D56', N'B9D56-A2', 1, N'Nguyễn Đức Anh (BT)'),
-                (1, N'B9D56', N'B9D56-A3', 1, N'Nguyễn Đức Anh (BT)');
+                (1, N'B9D56', 1, 2, N'Nguyễn Đức Anh (BT)'),
+                (1, N'B9D56', 2, 1, N'Nguyễn Đức Anh (BT)'),
+                (1, N'B9D56', 3, 1, N'Nguyễn Đức Anh (BT)');
 
                 INSERT INTO PhanCongTrucNghiHocVien (MaDot, MaHocVien, NhiemVu, NguoiLapDanhSach, NoiDangKyNghi, DiaChiNghiChiTiet, SoDienThoaiLienHe, NguoiThanLienHe, ThoiGianKeKhai) VALUES
                 (1, N'B9D56001', N'Truc', N'Hoàng Gia Huy (AT)', N'', N'', N'', N'', NULL),

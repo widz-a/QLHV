@@ -11,14 +11,14 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT n.MaNghiTranhThu, n.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.TenTrungDoi,
-                   hv.MaTieuDoi, a.TenTieuDoi, n.NgayNghi, n.TuGio, n.DenGio, n.LyDo, n.DiaDiemNghi, n.SoDienThoaiLienHe,
+            SELECT n.MaNghiTranhThu, n.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.MaTrungDoi,
+                   hv.MaTieuDoi, a.MaTieuDoi, n.NgayNghi, n.TuGio, n.DenGio, n.LyDo, n.DiaDiemNghi, n.SoDienThoaiLienHe,
                    n.TrangThai, n.NguoiGiaiQuyetGVCN, n.YKienGVCN, n.ThoiGianGVCN,
                    n.NguoiGiaiQuyetPQLHV, n.YKienPQLHV, n.ThoiGianPQLHV, n.ThoiGianDangKy
             FROM NghiTranhThu n
             INNER JOIN HocVien hv ON hv.MaHocVien = n.MaHocVien
             INNER JOIN TrungDoi td ON td.MaTrungDoi = hv.MaTrungDoi
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             WHERE (@td IS NULL OR hv.MaTrungDoi = @td)
               AND (@hv IS NULL OR n.MaHocVien = @hv)
               AND (@tt IS NULL OR n.TrangThai = @tt)
@@ -39,14 +39,14 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT n.MaNghiTranhThu, n.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.TenTrungDoi,
-                   hv.MaTieuDoi, a.TenTieuDoi, n.NgayNghi, n.TuGio, n.DenGio, n.LyDo, n.DiaDiemNghi, n.SoDienThoaiLienHe,
+            SELECT n.MaNghiTranhThu, n.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, td.MaTrungDoi,
+                   hv.MaTieuDoi, a.MaTieuDoi, n.NgayNghi, n.TuGio, n.DenGio, n.LyDo, n.DiaDiemNghi, n.SoDienThoaiLienHe,
                    n.TrangThai, n.NguoiGiaiQuyetGVCN, n.YKienGVCN, n.ThoiGianGVCN,
                    n.NguoiGiaiQuyetPQLHV, n.YKienPQLHV, n.ThoiGianPQLHV, n.ThoiGianDangKy
             FROM NghiTranhThu n
             INNER JOIN HocVien hv ON hv.MaHocVien = n.MaHocVien
             INNER JOIN TrungDoi td ON td.MaTrungDoi = hv.MaTrungDoi
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             WHERE n.MaNghiTranhThu = @m
             """, conn);
         cmd.Parameters.AddWithValue("@m", maNghiTranhThu);
@@ -60,9 +60,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
         MaHocVien = r.GetString(1),
         HoVaTen = r.GetString(2),
         MaTrungDoi = r.GetString(3),
-        TenTrungDoi = r.GetString(4),
-        MaTieuDoi = r.GetString(5),
-        TenTieuDoi = r.GetString(6),
+        MaTieuDoi = r.GetInt32(5),
         NgayNghi = r.GetDateTime(7),
         TuGio = r.GetTimeSpan(8),
         DenGio = r.GetTimeSpan(9),
@@ -370,7 +368,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT ISNULL(ct.MaChiTieuTrungDoi, 0), td.MaTrungDoi, td.TenTrungDoi,
+            SELECT ISNULL(ct.MaChiTieuTrungDoi, 0), td.MaTrungDoi, td.MaTrungDoi,
                    (SELECT COUNT(1) FROM HocVien hv WHERE hv.MaTrungDoi = td.MaTrungDoi),
                    ISNULL(ct.SoLuongTruc, 0), ISNULL(ct.NguoiGiao, N''), ISNULL(ct.GhiChu, N'')
             FROM TrungDoi td
@@ -386,7 +384,6 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
                 MaChiTieuTrungDoi = r.GetInt32(0),
                 MaDot = maDot,
                 MaTrungDoi = r.GetString(1),
-                TenTrungDoi = r.GetString(2),
                 TongQuanSoTrungDoi = r.GetInt32(3),
                 SoLuongTruc = r.GetInt32(4),
                 NguoiGiao = r.GetString(5),
@@ -418,22 +415,22 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
         cmd.Parameters.AddWithValue("@ng", phien.HoVaTen);
         cmd.Parameters.AddWithValue("@gc", ct.GhiChu.Trim());
         cmd.ExecuteNonQuery();
-        return (true, $"GVCN đã giao định mức {ct.SoLuongTruc} quân số trực cho {ct.TenTrungDoi}.");
+        return (true, $"GVCN đã giao định mức {ct.SoLuongTruc} quân số trực cho {ct.MaTrungDoi}.");
     }
 
     public List<ChiTieuTrucTieuDoi> LayChiTieuTieuDoiTheoDot(int maDot, string maTrungDoi)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT ISNULL(ct.MaChiTieuTieuDoi, 0), a.MaTieuDoi, a.TenTieuDoi,
-                   (SELECT COUNT(1) FROM HocVien hv WHERE hv.MaTieuDoi = a.MaTieuDoi),
+            SELECT ISNULL(ct.MaChiTieuTieuDoi, 0), a.MaTieuDoi, a.MaTieuDoi,
+                   (SELECT COUNT(1) FROM HocVien hv WHERE hv.MaTieuDoi = a.MaTieuDoi AND hv.MaTrungDoi = a.MaTrungDoi),
                    ISNULL(ct.SoLuongTrucGiao, 0),
                    (SELECT COUNT(1) FROM PhanCongTrucNghiHocVien pc
                     INNER JOIN HocVien hv2 ON hv2.MaHocVien = pc.MaHocVien
-                    WHERE pc.MaDot = @dot AND hv2.MaTieuDoi = a.MaTieuDoi AND pc.NhiemVu = N'Truc'),
+                    WHERE pc.MaDot = @dot AND hv2.MaTieuDoi = a.MaTieuDoi AND hv2.MaTrungDoi = a.MaTrungDoi AND pc.NhiemVu = N'Truc'),
                    ISNULL(ct.NguoiGiao, N'')
             FROM TieuDoi a
-            LEFT JOIN ChiTieuTrucTieuDoi ct ON ct.MaTieuDoi = a.MaTieuDoi AND ct.MaDot = @dot
+            LEFT JOIN ChiTieuTrucTieuDoi ct ON ct.MaTieuDoi = a.MaTieuDoi AND ct.MaTrungDoi = a.MaTrungDoi AND ct.MaDot = @dot
             WHERE a.MaTrungDoi = @td
             ORDER BY a.ThuTu
             """, conn);
@@ -447,8 +444,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
                 MaChiTieuTieuDoi = r.GetInt32(0),
                 MaDot = maDot,
                 MaTrungDoi = maTrungDoi,
-                MaTieuDoi = r.GetString(1),
-                TenTieuDoi = r.GetString(2),
+                MaTieuDoi = r.GetInt32(1),
                 QuanSoTieuDoi = r.GetInt32(3),
                 SoLuongTrucGiao = r.GetInt32(4),
                 SoLuongDaLapDanhSach = r.GetInt32(5),
@@ -475,7 +471,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
         foreach (var item in danhSachChiTieu)
         {
             if (item.SoLuongTrucGiao < 0 || item.SoLuongTrucGiao > item.QuanSoTieuDoi)
-                return (false, $"Chỉ tiêu của {item.TenTieuDoi} không hợp lệ (tối đa {item.QuanSoTieuDoi}).");
+                return (false, $"Chỉ tiêu của {item.MaTieuDoi} không hợp lệ (tối đa {item.QuanSoTieuDoi}).");
         }
 
         using var conn = db.MoKetNoi();
@@ -485,8 +481,8 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
             foreach (var item in danhSachChiTieu)
             {
                 using var cmd = new SqlCommand("""
-                    IF EXISTS (SELECT 1 FROM ChiTieuTrucTieuDoi WHERE MaDot = @dot AND MaTieuDoi = @a)
-                        UPDATE ChiTieuTrucTieuDoi SET SoLuongTrucGiao=@sl, NguoiGiao=@ng WHERE MaDot=@dot AND MaTieuDoi=@a
+                    IF EXISTS (SELECT 1 FROM ChiTieuTrucTieuDoi WHERE MaDot = @dot AND MaTrungDoi = @td AND MaTieuDoi = @a)
+                        UPDATE ChiTieuTrucTieuDoi SET SoLuongTrucGiao=@sl, NguoiGiao=@ng WHERE MaDot=@dot AND MaTrungDoi=@td AND MaTieuDoi=@a
                     ELSE
                         INSERT INTO ChiTieuTrucTieuDoi (MaDot, MaTrungDoi, MaTieuDoi, SoLuongTrucGiao, NguoiGiao)
                         VALUES (@dot, @td, @a, @sl, @ng)
@@ -508,16 +504,16 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
         }
     }
 
-    public List<PhanCongTrucNghiHocVien> LayDanhSachPhanCongTheoDot(int maDot, string maTrungDoi, string? maTieuDoi = null)
+    public List<PhanCongTrucNghiHocVien> LayDanhSachPhanCongTheoDot(int maDot, string maTrungDoi, int? maTieuDoi = null)
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT ISNULL(pc.MaPhanCong, 0), hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, hv.MaTieuDoi, a.TenTieuDoi, hv.MaChucVu,
+            SELECT ISNULL(pc.MaPhanCong, 0), hv.MaHocVien, hv.HoVaTen, hv.MaTrungDoi, hv.MaTieuDoi, a.MaTieuDoi, hv.MaChucVu,
                    ISNULL(pc.NhiemVu, N'ChuaPhanCong'), ISNULL(pc.NguoiLapDanhSach, N''),
                    ISNULL(pc.NoiDangKyNghi, N''), ISNULL(pc.DiaChiNghiChiTiet, N''),
                    ISNULL(pc.SoDienThoaiLienHe, hv.SoDienThoai), ISNULL(pc.NguoiThanLienHe, N''), pc.ThoiGianKeKhai
             FROM HocVien hv
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             LEFT JOIN PhanCongTrucNghiHocVien pc ON pc.MaHocVien = hv.MaHocVien AND pc.MaDot = @dot
             WHERE hv.MaTrungDoi = @td
               AND (@a IS NULL OR hv.MaTieuDoi = @a)
@@ -525,7 +521,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
             """, conn);
         cmd.Parameters.AddWithValue("@dot", maDot);
         cmd.Parameters.AddWithValue("@td", maTrungDoi);
-        cmd.Parameters.AddWithValue("@a", string.IsNullOrWhiteSpace(maTieuDoi) ? DBNull.Value : maTieuDoi);
+        cmd.Parameters.AddWithValue("@a", (object?)maTieuDoi ?? DBNull.Value);
 
         using var r = cmd.ExecuteReader();
         var ds = new List<PhanCongTrucNghiHocVien>();
@@ -537,8 +533,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
                 MaHocVien = r.GetString(1),
                 HoVaTen = r.GetString(2),
                 MaTrungDoi = r.GetString(3),
-                MaTieuDoi = r.GetString(4),
-                TenTieuDoi = r.GetString(5),
+                MaTieuDoi = r.GetInt32(4),
                 MaChucVu = KetNoiCSDL.DocChuoiNull(r, 6),
                 NhiemVu = r.GetString(7),
                 NguoiLapDanhSach = r.GetString(8),
@@ -553,7 +548,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
 
     // Bước 4: AT/AP dựa vào chỉ tiêu được giao để lập danh sách quân số trực của tiểu đội mình
     public (bool ThanhCong, string ThongBao) LapDanhSachTrucTieuDoi(
-        ThongTinPhienDangNhap phien, int maDot, string maTrungDoi, string maTieuDoi, HashSet<string> maHocVienTruc)
+        ThongTinPhienDangNhap phien, int maDot, string maTrungDoi, int maTieuDoi, HashSet<string> maHocVienTruc)
     {
         bool duQuyen = phien.LaCanBoHoacAdmin
                        || (phien.LaBT_BP && phien.MaTrungDoi == maTrungDoi)
@@ -638,7 +633,7 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT p.MaPhien, p.MaTrungDoi, td.TenTrungDoi, p.ThoiGianDiemDanh, p.LoaiDiemDanh, p.TenCaDiemDanh,
+            SELECT p.MaPhien, p.MaTrungDoi, td.MaTrungDoi, p.ThoiGianDiemDanh, p.LoaiDiemDanh, p.TenCaDiemDanh,
                    p.MaDotTrucNghi, d.TenDot, p.NguoiThucHien, p.GhiChu,
                    (SELECT COUNT(1) FROM ChiTietDiemDanh c WHERE c.MaPhien = p.MaPhien),
                    (SELECT COUNT(1) FROM ChiTietDiemDanh c WHERE c.MaPhien = p.MaPhien AND c.TrangThai = N'CoMat'),
@@ -660,7 +655,6 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
             {
                 MaPhien = r.GetInt32(0),
                 MaTrungDoi = r.GetString(1),
-                TenTrungDoi = r.GetString(2),
                 ThoiGianDiemDanh = r.GetDateTime(3),
                 LoaiDiemDanh = r.GetString(4),
                 TenCaDiemDanh = r.GetString(5),
@@ -681,11 +675,11 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
     {
         using var conn = db.MoKetNoi();
         using var cmd = new SqlCommand("""
-            SELECT c.MaChiTiet, c.MaPhien, c.MaHocVien, hv.HoVaTen, hv.MaTieuDoi, a.TenTieuDoi, hv.MaChucVu,
+            SELECT c.MaChiTiet, c.MaPhien, c.MaHocVien, hv.HoVaTen, hv.MaTieuDoi, hv.MaTrungDoi, hv.MaChucVu,
                    c.TrangThai, c.MaNghiTranhThu, c.GhiChu
             FROM ChiTietDiemDanh c
             INNER JOIN HocVien hv ON hv.MaHocVien = c.MaHocVien
-            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi
+            INNER JOIN TieuDoi a ON a.MaTieuDoi = hv.MaTieuDoi AND a.MaTrungDoi = hv.MaTrungDoi
             WHERE c.MaPhien = @id
             ORDER BY a.ThuTu, hv.MaHocVien
             """, conn);
@@ -699,8 +693,8 @@ public class QuanSoDieuHanhRepository(KetNoiCSDL db, HocTapRenLuyenRepository ho
                 MaPhien = r.GetInt32(1),
                 MaHocVien = r.GetString(2),
                 HoVaTen = r.GetString(3),
-                MaTieuDoi = r.GetString(4),
-                TenTieuDoi = r.GetString(5),
+                MaTieuDoi = r.GetInt32(4),
+                MaTrungDoi = r.GetString(5),
                 MaChucVu = KetNoiCSDL.DocChuoiNull(r, 6),
                 TrangThai = r.GetString(7),
                 MaNghiTranhThu = KetNoiCSDL.DocChuoiNull(r, 8),

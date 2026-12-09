@@ -118,7 +118,7 @@ public class TaiKhoanRepository(KetNoiCSDL db)
         var maCanBo = KetNoiCSDL.DocChuoiNull(r, 6);
         var tenHV = KetNoiCSDL.DocChuoiNull(r, 7);
         var trungDoiHV = KetNoiCSDL.DocChuoiNull(r, 8);
-        var maTieuDoi = KetNoiCSDL.DocChuoiNull(r, 9);
+        var maTieuDoi = KetNoiCSDL.DocSoNguyenNull(r, 9);
         var maChucVu = KetNoiCSDL.DocChuoiNull(r, 10);
         var tenCB = KetNoiCSDL.DocChuoiNull(r, 11);
         var capBac = KetNoiCSDL.DocChuoiNull(r, 12);

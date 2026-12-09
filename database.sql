@@ -47,7 +47,6 @@ CREATE TABLE CanBoPQLHV (
 IF OBJECT_ID(N'dbo.TrungDoi', N'U') IS NULL
 CREATE TABLE TrungDoi (
     MaTrungDoi NVARCHAR(20) PRIMARY KEY,
-    TenTrungDoi NVARCHAR(100) NOT NULL,
     TenKhoaHoc NVARCHAR(50) NOT NULL,
     CacNamHoc NVARCHAR(300) NOT NULL,
     MaGVCN NVARCHAR(20) NULL REFERENCES CanBoPQLHV(MaCanBo)
@@ -55,11 +54,17 @@ CREATE TABLE TrungDoi (
 
 IF OBJECT_ID(N'dbo.TieuDoi', N'U') IS NULL
 CREATE TABLE TieuDoi (
-    MaTieuDoi NVARCHAR(25) PRIMARY KEY,
-    TenTieuDoi NVARCHAR(80) NOT NULL,
+    MaTieuDoi INT NOT NULL,
     MaTrungDoi NVARCHAR(20) NOT NULL REFERENCES TrungDoi(MaTrungDoi),
-    ThuTu INT NOT NULL DEFAULT 1
+    ThuTu INT NOT NULL DEFAULT 1,
+    CONSTRAINT PK_TieuDoi PRIMARY KEY (MaTrungDoi, MaTieuDoi)
 );
+
+-- Cập nhật CSDL hiện có bằng cách xóa các cột tên đơn vị đã bỏ.
+IF COL_LENGTH(N'dbo.TrungDoi', N'TenTrungDoi') IS NOT NULL
+    ALTER TABLE dbo.TrungDoi DROP COLUMN TenTrungDoi;
+IF COL_LENGTH(N'dbo.TieuDoi', N'TenTieuDoi') IS NOT NULL
+    ALTER TABLE dbo.TieuDoi DROP COLUMN TenTieuDoi;
 
 -- 4. HỒ SƠ HỌC VIÊN, GIA ĐÌNH, QUÂN TRANG
 IF OBJECT_ID(N'dbo.HocVien', N'U') IS NULL
@@ -73,7 +78,7 @@ CREATE TABLE HocVien (
     DiaChiThuongTru NVARCHAR(250) NOT NULL,
     SoCCCD NVARCHAR(20) NOT NULL,
     SoDienThoai NVARCHAR(20) NOT NULL,
-    MaTieuDoi NVARCHAR(25) NOT NULL REFERENCES TieuDoi(MaTieuDoi),
+    MaTieuDoi INT NOT NULL,
     MaTrungDoi NVARCHAR(20) NOT NULL REFERENCES TrungDoi(MaTrungDoi),
     MaChucVu NVARCHAR(20) NULL REFERENCES DanhMucChucVu(MaChucVu),
     NgayVaoDangDuBi DATE NULL,
@@ -81,7 +86,9 @@ CREATE TABLE HocVien (
     DiaPhuongTuyenSinh NVARCHAR(120) NOT NULL,
     MaDoiTuongTuyenSinh NVARCHAR(30) NOT NULL REFERENCES DanhMucDoiTuongTuyenSinh(MaDoiTuong),
     NgayVaoNganh DATE NOT NULL,
-    HeSoLuong DECIMAL(5,2) NOT NULL DEFAULT 0.40
+    HeSoLuong DECIMAL(5,2) NOT NULL DEFAULT 0.40,
+    CONSTRAINT FK_HocVien_TieuDoi FOREIGN KEY (MaTrungDoi, MaTieuDoi)
+        REFERENCES TieuDoi(MaTrungDoi, MaTieuDoi)
 );
 
 IF OBJECT_ID(N'dbo.GiaDinhHocVien', N'U') IS NULL
@@ -253,10 +260,12 @@ CREATE TABLE ChiTieuTrucTieuDoi (
     MaChiTieuTieuDoi INT IDENTITY(1,1) PRIMARY KEY,
     MaDot INT NOT NULL REFERENCES DotTrucNghi(MaDot) ON DELETE CASCADE,
     MaTrungDoi NVARCHAR(20) NOT NULL REFERENCES TrungDoi(MaTrungDoi),
-    MaTieuDoi NVARCHAR(25) NOT NULL REFERENCES TieuDoi(MaTieuDoi),
+    MaTieuDoi INT NOT NULL,
     SoLuongTrucGiao INT NOT NULL,
     NguoiGiao NVARCHAR(100) NOT NULL DEFAULT '',
-    CONSTRAINT UQ_ChiTieuTieuDoi UNIQUE(MaDot, MaTieuDoi)
+    CONSTRAINT UQ_ChiTieuTieuDoi UNIQUE(MaDot, MaTrungDoi, MaTieuDoi),
+    CONSTRAINT FK_ChiTieuTrucTieuDoi_TieuDoi FOREIGN KEY (MaTrungDoi, MaTieuDoi)
+        REFERENCES TieuDoi(MaTrungDoi, MaTieuDoi)
 );
 
 IF OBJECT_ID(N'dbo.PhanCongTrucNghiHocVien', N'U') IS NULL
@@ -297,4 +306,102 @@ CREATE TABLE ChiTietDiemDanh (
     GhiChu NVARCHAR(200) NOT NULL DEFAULT '',
     CONSTRAINT UQ_ChiTietDiemDanh UNIQUE(MaPhien, MaHocVien)
 );
+-- Migrate existing string codes (for example B9D56-A1) to a number scoped to the platoon.
+IF EXISTS (
+    SELECT 1 FROM sys.columns
+    WHERE object_id = OBJECT_ID(N'dbo.TieuDoi') AND name = N'MaTieuDoi'
+      AND system_type_id IN (231, 239)
+)
+BEGIN
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DECLARE @fkTable nvarchar(256), @fkName sysname, @sql nvarchar(max);
+    DECLARE fk_cursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT QUOTENAME(OBJECT_SCHEMA_NAME(parent_object_id)) + N'.' + QUOTENAME(OBJECT_NAME(parent_object_id)),
+               QUOTENAME(name)
+        FROM sys.foreign_keys
+        WHERE referenced_object_id = OBJECT_ID(N'dbo.TieuDoi');
+    OPEN fk_cursor;
+    FETCH NEXT FROM fk_cursor INTO @fkTable, @fkName;
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SET @sql = N'ALTER TABLE ' + @fkTable + N' DROP CONSTRAINT ' + @fkName;
+        EXEC sp_executesql @sql;
+        FETCH NEXT FROM fk_cursor INTO @fkTable, @fkName;
+    END;
+    CLOSE fk_cursor;
+    DEALLOCATE fk_cursor;
+
+    IF OBJECT_ID(N'dbo.UQ_ChiTieuTieuDoi', N'UQ') IS NOT NULL
+        ALTER TABLE dbo.ChiTieuTrucTieuDoi DROP CONSTRAINT UQ_ChiTieuTieuDoi;
+
+    SELECT @fkName = QUOTENAME(name)
+    FROM sys.key_constraints
+    WHERE parent_object_id = OBJECT_ID(N'dbo.TieuDoi') AND type = N'PK';
+    IF @fkName IS NOT NULL
+    BEGIN
+        SET @sql = N'ALTER TABLE dbo.TieuDoi DROP CONSTRAINT ' + @fkName;
+        EXEC sp_executesql @sql;
+    END;
+
+    CREATE TABLE #MaTieuDoiMoi (
+        MaTrungDoi NVARCHAR(20) NOT NULL,
+        MaTieuDoiCu NVARCHAR(25) NOT NULL,
+        MaTieuDoi INT NOT NULL,
+        PRIMARY KEY (MaTrungDoi, MaTieuDoiCu)
+    );
+
+    ;WITH MaTieuDoiDanhSo AS (
+        SELECT MaTrungDoi, MaTieuDoi,
+               COALESCE(
+                   TRY_CONVERT(INT, CASE WHEN CHARINDEX(N'A-', REVERSE(MaTieuDoi)) > 0
+                       THEN RIGHT(MaTieuDoi, CHARINDEX(N'A-', REVERSE(MaTieuDoi)) - 1) END),
+                   ROW_NUMBER() OVER (PARTITION BY MaTrungDoi ORDER BY ThuTu, MaTieuDoi)
+               ) AS MaMoi
+        FROM dbo.TieuDoi
+    )
+    INSERT INTO #MaTieuDoiMoi (MaTrungDoi, MaTieuDoiCu, MaTieuDoi)
+    SELECT MaTrungDoi, MaTieuDoi, MaMoi FROM MaTieuDoiDanhSo;
+
+    UPDATE td SET MaTieuDoi = CONVERT(NVARCHAR(25), m.MaTieuDoi)
+    FROM dbo.TieuDoi td
+    INNER JOIN #MaTieuDoiMoi m ON m.MaTrungDoi = td.MaTrungDoi AND m.MaTieuDoiCu = td.MaTieuDoi;
+
+    UPDATE hv SET MaTieuDoi = CONVERT(NVARCHAR(25), m.MaTieuDoi)
+    FROM dbo.HocVien hv
+    INNER JOIN #MaTieuDoiMoi m ON m.MaTrungDoi = hv.MaTrungDoi AND m.MaTieuDoiCu = hv.MaTieuDoi;
+
+    UPDATE ct SET MaTieuDoi = CONVERT(NVARCHAR(25), m.MaTieuDoi)
+    FROM dbo.ChiTieuTrucTieuDoi ct
+    INNER JOIN #MaTieuDoiMoi m ON m.MaTrungDoi = ct.MaTrungDoi AND m.MaTieuDoiCu = ct.MaTieuDoi;
+
+    IF EXISTS (SELECT 1 FROM dbo.HocVien hv WHERE NOT EXISTS (
+            SELECT 1 FROM #MaTieuDoiMoi m WHERE m.MaTrungDoi = hv.MaTrungDoi AND m.MaTieuDoi = TRY_CONVERT(INT, hv.MaTieuDoi)))
+       OR EXISTS (SELECT 1 FROM dbo.ChiTieuTrucTieuDoi ct WHERE NOT EXISTS (
+            SELECT 1 FROM #MaTieuDoiMoi m WHERE m.MaTrungDoi = ct.MaTrungDoi AND m.MaTieuDoi = TRY_CONVERT(INT, ct.MaTieuDoi)))
+        THROW 51000, 'Could not map an existing platoon code to its numeric value.', 1;
+
+    ALTER TABLE dbo.TieuDoi ALTER COLUMN MaTieuDoi INT NOT NULL;
+    ALTER TABLE dbo.HocVien ALTER COLUMN MaTieuDoi INT NOT NULL;
+    ALTER TABLE dbo.ChiTieuTrucTieuDoi ALTER COLUMN MaTieuDoi INT NOT NULL;
+    ALTER TABLE dbo.TieuDoi ADD CONSTRAINT PK_TieuDoi PRIMARY KEY (MaTrungDoi, MaTieuDoi);
+    ALTER TABLE dbo.HocVien ADD CONSTRAINT FK_HocVien_TieuDoi FOREIGN KEY (MaTrungDoi, MaTieuDoi)
+        REFERENCES dbo.TieuDoi(MaTrungDoi, MaTieuDoi);
+    ALTER TABLE dbo.ChiTieuTrucTieuDoi ADD CONSTRAINT UQ_ChiTieuTieuDoi UNIQUE (MaDot, MaTrungDoi, MaTieuDoi);
+    ALTER TABLE dbo.ChiTieuTrucTieuDoi ADD CONSTRAINT FK_ChiTieuTrucTieuDoi_TieuDoi
+        FOREIGN KEY (MaTrungDoi, MaTieuDoi) REFERENCES dbo.TieuDoi(MaTrungDoi, MaTieuDoi);
+    DROP TABLE #MaTieuDoiMoi;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF CURSOR_STATUS('local', 'fk_cursor') >= 0
+        CLOSE fk_cursor;
+    IF CURSOR_STATUS('local', 'fk_cursor') > -3
+        DEALLOCATE fk_cursor;
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+END;
 GO

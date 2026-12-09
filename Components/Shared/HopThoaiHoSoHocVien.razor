@@ -38,12 +38,12 @@
                 </div>
                 <div class="field-col">
                     <label class="field-label">Trung đội (Lớp) *</label>
-                    <RadzenDropDown @bind-Value="hoSo.MaTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                    <RadzenDropDown @bind-Value="hoSo.MaTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                                     Change="@KhiDoiTrungDoi" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
                 </div>
                 <div class="field-col">
                     <label class="field-label">Tiểu đội biên chế * (cả BT, BP)</label>
-                    <RadzenDropDown @bind-Value="hoSo.MaTieuDoi" Data="@dsTieuDoiLoc" TextProperty="TenTieuDoi" ValueProperty="MaTieuDoi"
+                    <RadzenDropDown @bind-Value="hoSo.MaTieuDoi" Data="@dsTieuDoiLoc" TextProperty="MaHienThi" ValueProperty="MaTieuDoi"
                                     Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
                 </div>
 
@@ -238,7 +238,7 @@
     {
         dsTieuDoiLoc = dsTatCaTieuDoi.Where(x => x.MaTrungDoi == hoSo.MaTrungDoi).ToList();
         if (dsTieuDoiLoc.All(x => x.MaTieuDoi != hoSo.MaTieuDoi))
-            hoSo.MaTieuDoi = dsTieuDoiLoc.FirstOrDefault()?.MaTieuDoi ?? "";
+            hoSo.MaTieuDoi = dsTieuDoiLoc.FirstOrDefault()?.MaTieuDoi ?? 0;
     }
 
     private void ThemNguoiThan()

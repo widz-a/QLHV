@@ -21,7 +21,7 @@
             <div class="filter-bar" style="margin-top:10px">
                 <div class="field-col" style="min-width:175px">
                     <label class="field-label">Trung đội</label>
-                    <RadzenDropDown @bind-Value="maTrungDoiChon" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                    <RadzenDropDown @bind-Value="maTrungDoiChon" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                                     Disabled="@Phien.LaHocVien" Change="@TaiDuLieuThang" Style="width:100%" />
                 </div>
                 <div class="field-col" style="min-width:150px">
@@ -44,7 +44,7 @@
                     <RadzenDataGridColumn TItem="DiemRenLuyenThang" Title="Học viên & Đơn vị" MinWidth="175px">
                         <Template Context="r">
                             <strong>@r.HoVaTen</strong> (@r.MaHocVien)
-                            <div style="font-size:11.5px;color:var(--c-petrol)">@r.TenTieuDoi @(string.IsNullOrEmpty(r.MaChucVu) ? "" : $"• {r.MaChucVu}")</div>
+                            <div style="font-size:11.5px;color:var(--c-petrol)">@r.MaTieuDoiHienThi @(string.IsNullOrEmpty(r.MaChucVu) ? "" : $"• {r.MaChucVu}")</div>
                         </Template>
                     </RadzenDataGridColumn>
 
@@ -148,7 +148,7 @@
                 <Columns>
                     <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Property="MaHocVien" Title="Mã HV" Width="100px" />
                     <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Property="HoVaTen" Title="Họ và tên" MinWidth="170px" />
-                    <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Property="TenTieuDoi" Title="Tiểu đội" Width="95px" />
+                    <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Property="MaTieuDoiHienThi" Title="Tiểu đội" Width="150px" />
                     <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Title="@($"HK1 ({namHocChon})")" Width="115px">
                         <Template Context="t"><span class="num">@(t.DiemHocKy1?.ToString("0.00") ?? "—")</span></Template>
                     </RadzenDataGridColumn>
@@ -213,7 +213,7 @@
     private void TaiDuLieuThang()
     {
         if (string.IsNullOrEmpty(maTrungDoiChon)) return;
-        string? chiTieuDoi = Phien.LaAT_AP ? Phien.MaTieuDoi : null;
+        int? chiTieuDoi = Phien.LaAT_AP ? Phien.MaTieuDoi : null;
         dsThang = HocTapRepo.LayDiemRenLuyenThang(maTrungDoiChon, namHocChon, hocKyChon, thangChon, chiTieuDoi);
         dsTongHop = HocTapRepo.LayBangTongHopRenLuyen(maTrungDoiChon, namHocChon);
     }
