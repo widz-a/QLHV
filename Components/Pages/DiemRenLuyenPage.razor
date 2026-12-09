@@ -53,7 +53,7 @@
                             @if (DuocXetTieuDoi(r))
                             {
                                 <div style="display:flex;gap:5px;align-items:center">
-                                    <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemTieuDoiDeXuat" Min="0" Max="10" Step="0.1m" Format="0.00" Style="width:76px" />
+                                    <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemTieuDoiDeXuat" Min="0" Max="10" Step="0.1" Format="0.00" Style="width:76px" />
                                     <RadzenTextBox @bind-Value="r.NhanXetTieuDoi" Placeholder="Nhận xét A" Style="flex:1" />
                                     <RadzenButton Icon="send" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                                   Title="AT/AP trình lên BT/BP"
@@ -73,7 +73,7 @@
                             @if (DuocXetTrungDoi(r))
                             {
                                 <div style="display:flex;gap:5px;align-items:center">
-                                    <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemTrungDoiXet" Min="0" Max="10" Step="0.1m" Format="0.00" Style="width:76px" />
+                                    <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemTrungDoiXet" Min="0" Max="10" Step="0.1" Format="0.00" Style="width:76px" />
                                     <RadzenTextBox @bind-Value="r.NhanXetTrungDoi" Placeholder="Ý kiến B" Style="flex:1" />
                                     <RadzenButton Icon="forward_to_inbox" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Warning"
                                                   Title="BT/BP trình GVCN"
@@ -93,7 +93,7 @@
                             @if (Phien.LaCanBoHoacAdmin)
                             {
                                 <div style="display:flex;gap:5px;align-items:center">
-                                    <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemGVCNXacNhan" Min="0" Max="10" Step="0.1m" Format="0.00" Style="width:76px" />
+                                    <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemGVCNXacNhan" Min="0" Max="10" Step="0.1" Format="0.00" Style="width:76px" />
                                     <RadzenTextBox @bind-Value="r.NhanXetGVCN" Placeholder="GVCN chốt" Style="flex:1" />
                                     <RadzenButton Icon="verified" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
                                                   Title="GVCN xác nhận chính thức"

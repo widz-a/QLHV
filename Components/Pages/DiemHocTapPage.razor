@@ -60,7 +60,7 @@
                         <Template Context="d">
                             @if (Phien.LaCanBoHoacAdmin)
                             {
-                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemKTTX" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemKTTX" Min="0" Max="10" Step="0.5" Format="0.0"
                                                Change="@(_ => TinhThuTrenDong(d))" Style="width:76px" />
                             }
                             else
@@ -76,7 +76,7 @@
                             <Template Context="d">
                                 @if (Phien.LaCanBoHoacAdmin)
                                 {
-                                    <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemTH" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                    <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemTH" Min="0" Max="10" Step="0.5" Format="0.0"
                                                    Change="@(_ => TinhThuTrenDong(d))" Style="width:76px" />
                                 }
                                 else
@@ -91,7 +91,7 @@
                         <Template Context="d">
                             @if (Phien.LaCanBoHoacAdmin)
                             {
-                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemGHP" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemGHP" Min="0" Max="10" Step="0.5" Format="0.0"
                                                Change="@(_ => TinhThuTrenDong(d))" Style="width:76px" />
                             }
                             else
@@ -118,7 +118,7 @@
                         <Template Context="d">
                             @if (Phien.LaCanBoHoacAdmin)
                             {
-                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemCP" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemCP" Min="0" Max="10" Step="0.5" Format="0.0"
                                                Change="@(_ => TinhThuTrenDong(d))" Style="width:78px" />
                             }
                             else
