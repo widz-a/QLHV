@@ -1,11 +1,9 @@
 {
-  "CoQuanChuQuan": "BỘ CÔNG AN",
   "TenTruong": "HỌC VIỆN AN NINH NHÂN DÂN",
-  "KyHieuTruong": "T01 - C500",
-  "TenHeThong": "Hệ thống Quản lý Học viên và Điều hành Quân số",
-  "TenPhongQuanLy": "Phòng Quản lý học viên (PQLHV)",
-  "DiaChi": "125 Trần Phú, Văn Quán, Hà Đông, Hà Nội",
+  "TenPhongQuanLy": "PHÒNG QUẢN LÝ HỌC VIÊN",
+  "TenHeThong": "Hệ thống Quản lý Học viên",
   "NamHocHienTai": "2025 - 2026",
   "HocKyHienTai": 2,
-  "AnhNenDangNhap": "/Images/truong.jpg"
+  "AnhNenDangNhap": "/Images/truong.jpg",
+  "LogoTruong": "/Images/logo.jpg"
 }
