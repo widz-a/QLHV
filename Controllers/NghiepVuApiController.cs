@@ -58,7 +58,7 @@ public class NghiepVuApiController(
 
     // 4. Hồ sơ Học viên (phân quyền dữ liệu: học viên thường xem trung đội / hồ sơ của mình)
     [HttpGet("hoc-vien")]
-    public IActionResult LayDanhSachHocVien([FromQuery] string? maTrungDoi, [FromQuery] string? maTieuDoi, [FromQuery] string? tuKhoa)
+    public IActionResult LayDanhSachHocVien([FromQuery] string? maTrungDoi, [FromQuery] int? maTieuDoi, [FromQuery] string? tuKhoa)
     {
         var p = Phien;
         var tdLoc = p.LaHocVien ? p.MaTrungDoi : maTrungDoi;

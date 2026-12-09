@@ -23,7 +23,7 @@
                 {
                     <div class="field-col" style="min-width:170px">
                         <label class="field-label">Lọc Trung đội</label>
-                        <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                        <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                                         AllowClear="true" Placeholder="Tất cả trung đội" Change="@KhiDoiTrungDoi" Style="width:100%" />
                     </div>
                 }
@@ -54,7 +54,7 @@
                 <Columns>
                     <RadzenDataGridColumn TItem="DiemHocTap" Property="MaHocVien" Title="Mã HV" Width="105px" />
                     <RadzenDataGridColumn TItem="DiemHocTap" Property="HoVaTen" Title="Họ và tên" MinWidth="175px" />
-                    <RadzenDataGridColumn TItem="DiemHocTap" Property="TenTieuDoi" Title="Tiểu đội" Width="100px" />
+                    <RadzenDataGridColumn TItem="DiemHocTap" Property="MaTieuDoiHienThi" Title="Tiểu đội" Width="150px" />
 
                     <RadzenDataGridColumn TItem="DiemHocTap" Title="KTTX" Width="95px">
                         <Template Context="d">
@@ -209,7 +209,7 @@
                             </div>
                             <div class="field-col">
                                 <label class="field-label">Trung đội (Lớp) *</label>
-                                <RadzenDropDown @bind-Value="lopMoi.MaTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi" Style="width:100%" />
+                                <RadzenDropDown @bind-Value="lopMoi.MaTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi" Style="width:100%" />
                             </div>
                             <div class="field-col">
                                 <label class="field-label">Năm học *</label>

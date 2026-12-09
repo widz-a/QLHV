@@ -65,7 +65,7 @@
     </div>
     <div class="field-col" style="min-width:190px">
         <label class="field-label">Trung đội thao tác</label>
-        <RadzenDropDown @bind-Value="maTrungDoiChon" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+        <RadzenDropDown @bind-Value="maTrungDoiChon" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi"
                         Disabled="@Phien.LaHocVien" Change="@TaiChiTietDot" Style="width:100%" />
     </div>
 </div>
@@ -82,7 +82,7 @@
             {
                 <div style="display:grid;gap:10px">
                     <div style="font-size:13px">
-                        Đơn vị: <strong>@ChiTieuTrungDoiHienTai.TenTrungDoi</strong> •
+                        Đơn vị: <strong>@ChiTieuTrungDoiHienTai.MaTrungDoi</strong> •
                         Tổng biên chế: <strong class="num">@ChiTieuTrungDoiHienTai.TongQuanSoTrungDoi</strong> học viên
                     </div>
                     <div class="form-grid-2">
@@ -119,7 +119,7 @@
 
             <RadzenDataGrid Data="@dsChiTieuTieuDoi" TItem="ChiTieuTrucTieuDoi" Density="Density.Compact">
                 <Columns>
-                    <RadzenDataGridColumn TItem="ChiTieuTrucTieuDoi" Property="TenTieuDoi" Title="Tiểu đội" />
+                    <RadzenDataGridColumn TItem="ChiTieuTrucTieuDoi" Property="MaTieuDoiHienThi" Title="Tiểu đội" />
                     <RadzenDataGridColumn TItem="ChiTieuTrucTieuDoi" Property="QuanSoTieuDoi" Title="Biên chế" Width="85px" />
                     <RadzenDataGridColumn TItem="ChiTieuTrucTieuDoi" Title="Chỉ tiêu trực giao" Width="130px">
                         <Template Context="ct">
@@ -154,7 +154,7 @@
         <div class="panel-head">
             <h2 class="panel-title">Bước 4: AT/AP lập danh sách quân số trực theo Tiểu đội</h2>
             <div style="display:flex;align-items:center;gap:10px">
-                <RadzenDropDown @bind-Value="maTieuDoiLapDS" Data="@dsChiTieuTieuDoi" TextProperty="TenTieuDoi" ValueProperty="MaTieuDoi"
+                <RadzenDropDown @bind-Value="maTieuDoiLapDS" Data="@dsChiTieuTieuDoi" TextProperty="MaHienThi" ValueProperty="MaTieuDoi"
                                 Change="@ChonTieuDoiLapDS" Style="width:165px" />
                 @if (ChiTieuTieuDoiDangChon is not null)
                 {
@@ -232,7 +232,7 @@
             <Columns>
                 <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Property="MaHocVien" Title="Mã HV" Width="100px" />
                 <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Property="HoVaTen" Title="Họ và tên" Width="165px" />
-                <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Property="TenTieuDoi" Title="Tiểu đội" Width="95px" />
+                <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Property="MaTieuDoiHienThi" Title="Tiểu đội" Width="150px" />
                 <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Title="Nhiệm vụ đợt" Width="125px">
                     <Template Context="p">
                         @if (p.NhiemVu == "Truc")
@@ -293,7 +293,7 @@
 
     private int maDotChon;
     private string maTrungDoiChon = "";
-    private string maTieuDoiLapDS = "";
+    private int maTieuDoiLapDS;
     private HashSet<string> tapMaHocVienTruc = [];
 
     private bool moTaoDot;
@@ -336,10 +336,10 @@
         dsChiTieuTieuDoi = QuanSoRepo.LayChiTieuTieuDoiTheoDot(maDotChon, maTrungDoiChon);
         dsPhanCongToanTrungDoi = QuanSoRepo.LayDanhSachPhanCongTheoDot(maDotChon, maTrungDoiChon);
 
-        if (Phien.LaAT_AP && !string.IsNullOrEmpty(Phien.MaTieuDoi))
-            maTieuDoiLapDS = Phien.MaTieuDoi;
-        else if (string.IsNullOrEmpty(maTieuDoiLapDS) || dsChiTieuTieuDoi.All(x => x.MaTieuDoi != maTieuDoiLapDS))
-            maTieuDoiLapDS = dsChiTieuTieuDoi.FirstOrDefault()?.MaTieuDoi ?? "";
+        if (Phien.LaAT_AP && Phien.MaTieuDoi.HasValue)
+            maTieuDoiLapDS = Phien.MaTieuDoi.Value;
+        else if (maTieuDoiLapDS <= 0 || dsChiTieuTieuDoi.All(x => x.MaTieuDoi != maTieuDoiLapDS))
+            maTieuDoiLapDS = dsChiTieuTieuDoi.FirstOrDefault()?.MaTieuDoi ?? 0;
 
         ChonTieuDoiLapDS();
     }

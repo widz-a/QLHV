@@ -1,4 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace SchoolDashboard.Models;
+
+public static class FormatMaTieuDoi
+{
+    public static string DinhDang(int maTieuDoi, string? maTrungDoi) => $"A{maTieuDoi}-{maTrungDoi}";
+}
 
 public class CauHinhTruong
 {
@@ -42,7 +49,7 @@ public class ThongTinPhienDangNhap
     public string? MaHocVien { get; set; }
     public string? MaCanBo { get; set; }
     public string? MaTrungDoi { get; set; }
-    public string? MaTieuDoi { get; set; }
+    public int? MaTieuDoi { get; set; }
     public string? MaChucVuHocVien { get; set; }
     public string? Email { get; set; }
 
@@ -92,13 +99,12 @@ public class CanBoPQLHV
     public string SoDienThoai { get; set; } = "";
     public string? TenDangNhap { get; set; }
     public string? EmailTaiKhoan { get; set; }
-    public string CacTrungDoiChuNhiem { get; set; } = "";
+    public string MaCacTrungDoiChuNhiem { get; set; } = "";
 }
 
 public class TrungDoi
 {
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
     public string TenKhoaHoc { get; set; } = "";
     public string CacNamHoc { get; set; } = ""; // VD: "2024 - 2025; 2025 - 2026; 2026 - 2027; 2027 - 2028"
     public string? MaGVCN { get; set; }
@@ -113,12 +119,14 @@ public class TrungDoi
 
 public class TieuDoi
 {
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; } = 1;
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
     public int ThuTu { get; set; }
     public int QuanSo { get; set; }
+    [JsonIgnore]
+    public string MaHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => MaHienThi;
 }
 
 // ==================== HỒ SƠ HỌC VIÊN, GIA ĐÌNH, QUÂN TRANG ====================
@@ -134,10 +142,10 @@ public class HocVien
     public string DiaChiThuongTru { get; set; } = "";
     public string SoCCCD { get; set; } = "";
     public string SoDienThoai { get; set; } = "";
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; } = 1;
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string TenKhoaHoc { get; set; } = "";
     public string? MaChucVu { get; set; }
     public string? TenChucVu { get; set; }
@@ -262,7 +270,6 @@ public class LopHocPhanTrungDoi
     public int SoTinChi { get; set; }
     public bool CoDiemTH { get; set; }
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
     public string NamHoc { get; set; } = "";
     public int HocKy { get; set; } = 1;
     public string HinhThucThiCuoiHocPhan { get; set; } = "Tự luận";
@@ -276,7 +283,9 @@ public class DiemHocTap
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
     public string MaTrungDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string MaMonHoc { get; set; } = "";
     public string TenMonHoc { get; set; } = "";
     public int SoTinChi { get; set; }
@@ -303,9 +312,9 @@ public class DiemRenLuyenThang
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string? MaChucVu { get; set; }
     public string NamHoc { get; set; } = "";
     public int HocKy { get; set; } = 1;
@@ -332,8 +341,9 @@ public class TongHopRenLuyenHocVien
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string? MaChucVu { get; set; }
     public string NamHocDangXem { get; set; } = "";
 
@@ -355,8 +365,9 @@ public class KhenThuongKyLuat
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string LoaiHoSo { get; set; } = "KhenThuong"; // KhenThuong hoặc KyLuat
     public string HinhThuc { get; set; } = "";
     public string SoQuyetDinh { get; set; } = "";
@@ -373,9 +384,9 @@ public class NghiTranhThu
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public DateTime NgayNghi { get; set; } = DateTime.Today;
     public TimeSpan TuGio { get; set; } = new(7, 30, 0);
     public TimeSpan DenGio { get; set; } = new(17, 0, 0);
@@ -430,7 +441,6 @@ public class ChiTieuTrucTrungDoi
     public int MaChiTieuTrungDoi { get; set; }
     public int MaDot { get; set; }
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
     public int TongQuanSoTrungDoi { get; set; }
     public int SoLuongTruc { get; set; }
     public string NguoiGiao { get; set; } = "";
@@ -442,12 +452,15 @@ public class ChiTieuTrucTieuDoi
     public int MaChiTieuTieuDoi { get; set; }
     public int MaDot { get; set; }
     public string MaTrungDoi { get; set; } = "";
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; } = 1;
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public int QuanSoTieuDoi { get; set; }
     public int SoLuongTrucGiao { get; set; }
     public int SoLuongDaLapDanhSach { get; set; }
     public string NguoiGiao { get; set; } = "";
+    [JsonIgnore]
+    public string MaHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
 }
 
 public class PhanCongTrucNghiHocVien
@@ -457,8 +470,9 @@ public class PhanCongTrucNghiHocVien
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
     public string MaTrungDoi { get; set; } = "";
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string? MaChucVu { get; set; }
     public string NhiemVu { get; set; } = "DuocNghi"; // Truc hoặc DuocNghi
     public string NguoiLapDanhSach { get; set; } = "";
@@ -475,7 +489,6 @@ public class PhienDiemDanh
 {
     public int MaPhien { get; set; }
     public string MaTrungDoi { get; set; } = "";
-    public string TenTrungDoi { get; set; } = "";
     public DateTime ThoiGianDiemDanh { get; set; } = DateTime.Now;
     public string LoaiDiemDanh { get; set; } = "TheoGio"; // TheoGio hoặc DotXuat
     public string TenCaDiemDanh { get; set; } = "Điểm danh quân số buổi sáng";
@@ -497,8 +510,10 @@ public class ChiTietDiemDanh
     public int MaPhien { get; set; }
     public string MaHocVien { get; set; } = "";
     public string HoVaTen { get; set; } = "";
-    public string MaTieuDoi { get; set; } = "";
-    public string TenTieuDoi { get; set; } = "";
+    public int MaTieuDoi { get; set; }
+    public string MaTrungDoi { get; set; } = "";
+    [JsonIgnore]
+    public string MaTieuDoiHienThi => FormatMaTieuDoi.DinhDang(MaTieuDoi, MaTrungDoi);
     public string? MaChucVu { get; set; }
     public string TrangThai { get; set; } = "CoMat"; // CoMat | NghiCoPhep | VangKhongPhep | CongTacBenhXa
     public string? MaNghiTranhThu { get; set; }

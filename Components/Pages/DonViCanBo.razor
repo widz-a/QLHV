@@ -87,7 +87,7 @@
                 </Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="CanBoPQLHV" Property="ChucVuCongTac" Title="Chức vụ & Phân công" />
-            <RadzenDataGridColumn TItem="CanBoPQLHV" Property="CacTrungDoiChuNhiem" Title="Trung đội chủ nhiệm" Width="160px" />
+            <RadzenDataGridColumn TItem="CanBoPQLHV" Property="MaCacTrungDoiChuNhiem" Title="Mã trung đội chủ nhiệm" Width="160px" />
             <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Tài khoản" Width="125px">
                 <Template Context="cb">
                     @if (string.IsNullOrEmpty(cb.TenDangNhap))
@@ -155,10 +155,6 @@
                         <RadzenTextBox @bind-Value="formTrungDoi.MaTrungDoi" Disabled="@(!laThemTrungDoi)" Style="width:100%" />
                     </div>
                     <div class="field-col">
-                        <label class="field-label">Tên trung đội *</label>
-                        <RadzenTextBox @bind-Value="formTrungDoi.TenTrungDoi" Placeholder="Trung đội B9D56" Style="width:100%" />
-                    </div>
-                    <div class="field-col">
                         <label class="field-label">Tên khóa học * (VD: Khóa D56)</label>
                         <RadzenTextBox @bind-Value="formTrungDoi.TenKhoaHoc" Style="width:100%" />
                     </div>
@@ -184,7 +180,7 @@
                 <RadzenDataGridColumn TItem="TrungDoi" Property="MaTrungDoi" Title="Mã" Width="85px" />
                 <RadzenDataGridColumn TItem="TrungDoi" Title="Trung đội & Khóa" MinWidth="150px">
                     <Template Context="td">
-                        <strong>@td.TenTrungDoi</strong> (@td.TenKhoaHoc)
+                        <strong>@td.MaTrungDoi</strong> (@td.TenKhoaHoc)
                         <div style="font-size:11.5px;color:var(--ink-muted)">Năm học: @td.CacNamHoc</div>
                     </Template>
                 </RadzenDataGridColumn>
@@ -218,15 +214,11 @@
             <div class="filter-bar">
                 <div class="field-col" style="min-width:130px">
                     <label class="field-label">Trung đội</label>
-                    <RadzenDropDown @bind-Value="tieuDoiMoi.MaTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi" Style="width:100%" />
+                    <RadzenDropDown @bind-Value="tieuDoiMoi.MaTrungDoi" Data="@dsTrungDoi" TextProperty="MaTrungDoi" ValueProperty="MaTrungDoi" Style="width:100%" />
                 </div>
                 <div class="field-col" style="width:120px">
                     <label class="field-label">Mã tiểu đội</label>
-                    <RadzenTextBox @bind-Value="tieuDoiMoi.MaTieuDoi" Placeholder="B9D56-A4" Style="width:100%" />
-                </div>
-                <div class="field-col" style="flex:1">
-                    <label class="field-label">Tên tiểu đội</label>
-                    <RadzenTextBox @bind-Value="tieuDoiMoi.TenTieuDoi" Placeholder="Tiểu đội 4" Style="width:100%" />
+                    <RadzenNumeric @bind-Value="tieuDoiMoi.MaTieuDoi" Min="1" Step="1" Style="width:100%" />
                 </div>
                 <RadzenButton Text="Thêm" Icon="add" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@ThemTieuDoiMoi" />
             </div>
@@ -234,9 +226,8 @@
 
         <RadzenDataGrid Data="@dsTieuDoi" TItem="TieuDoi" AllowPaging="true" PageSize="8" Density="Density.Compact">
             <Columns>
-                <RadzenDataGridColumn TItem="TieuDoi" Property="TenTrungDoi" Title="Thuộc Trung đội" />
-                <RadzenDataGridColumn TItem="TieuDoi" Property="MaTieuDoi" Title="Mã tiểu đội" Width="120px" />
-                <RadzenDataGridColumn TItem="TieuDoi" Property="TenTieuDoi" Title="Tên tiểu đội" />
+                <RadzenDataGridColumn TItem="TieuDoi" Property="MaTrungDoi" Title="Thuộc Trung đội" />
+                <RadzenDataGridColumn TItem="TieuDoi" Property="MaTieuDoiHienThi" Title="Tiểu đội" Width="150px" />
                 <RadzenDataGridColumn TItem="TieuDoi" Title="Quân số" Width="95px">
                     <Template Context="a"><span class="num"><strong>@a.QuanSo</strong> học viên</span></Template>
                 </RadzenDataGridColumn>
@@ -336,7 +327,6 @@
         formTrungDoi = new TrungDoi
         {
             MaTrungDoi = td.MaTrungDoi,
-            TenTrungDoi = td.TenTrungDoi,
             TenKhoaHoc = td.TenKhoaHoc,
             CacNamHoc = td.CacNamHoc,
             MaGVCN = td.MaGVCN
@@ -361,7 +351,7 @@
         NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Tiểu đội", msg);
         if (ok)
         {
-            tieuDoiMoi = new TieuDoi { MaTrungDoi = tieuDoiMoi.MaTrungDoi, ThuTu = 4 };
+            tieuDoiMoi = new TieuDoi { MaTieuDoi = 4, MaTrungDoi = tieuDoiMoi.MaTrungDoi, ThuTu = 4 };
             TaiDuLieu();
         }
     }
