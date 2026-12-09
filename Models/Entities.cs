@@ -2,7 +2,7 @@ namespace SchoolDashboard.Models;
 
 public class CauHinhTruong
 {
-    public string TenTruong { get; set; } = "HỌC VIỆN AN NINH NHÂN DÂN";
+    public string TenTruong { get; set; } = "HỌC VIỆN KỸ THUẬT VÀ CÔNG NGHỆ AN NINH";
     public string TenPhongQuanLy { get; set; } = "PHÒNG QUẢN LÝ HỌC VIÊN";
     public string TenHeThong { get; set; } = "Hệ thống Quản lý Học viên";
     public string NamHocHienTai { get; set; } = "2025 - 2026";
