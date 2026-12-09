@@ -1,0 +1,109 @@
+@inject TaiKhoanRepository TaiKhoanRepo
+@inject DialogService DialogSvc
+@inject NotificationService NotifSvc
+
+<div style="display:grid;gap:12px">
+    <div class="formula-banner" style="margin:0">
+        Đối tượng: <strong>@TenHienThi</strong> (@MaDoiTuong)
+        @if (!LaDoiMatKhau)
+        {
+            <div>Cấp tài khoản đăng nhập hệ thống theo phân quyền cấp trên.</div>
+        }
+        else
+        {
+            <div>Tài khoản hiện tại: <strong>@TenDangNhapHienTai</strong></div>
+        }
+    </div>
+
+    @if (!LaDoiMatKhau)
+    {
+        <div class="field-col">
+            <label class="field-label">Tên đăng nhập cấp mới *</label>
+            <RadzenTextBox @bind-Value="tenDangNhap" Placeholder="Ví dụ: b9d56001 hoặc gvcn_nam" Style="width:100%" />
+        </div>
+    }
+
+    <div class="field-col">
+        <label class="field-label">Gmail đăng ký khôi phục mật khẩu</label>
+        <RadzenTextBox @bind-Value="email" Placeholder="Ví dụ: hocvien@gmail.com (dùng khi Quên mật khẩu)" Style="width:100%" />
+    </div>
+
+    <div class="field-col">
+        <label class="field-label">@(LaDoiMatKhau ? "Mật khẩu mới *" : "Mật khẩu khởi tạo *")</label>
+        <ONhapMatKhau @bind-Value="matKhau" Placeholder="Tối thiểu 6 ký tự" Autocomplete="new-password" HienCanhBaoCapsLock="true" />
+    </div>
+
+    <div class="field-col">
+        <label class="field-label">Xác nhận mật khẩu *</label>
+        <ONhapMatKhau @bind-Value="xacNhan" Placeholder="Nhập lại mật khẩu" Autocomplete="new-password" HienCanhBaoCapsLock="false" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(loi))
+    {
+        <div class="auth-error" style="margin:0">@loi</div>
+    }
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+        <RadzenButton Text="Hủy bỏ" ButtonStyle="ButtonStyle.Light" Click="@(() => DialogSvc.Close(false))" />
+        <RadzenButton Text="@(LaDoiMatKhau ? "Lưu mật khẩu mới" : "Tạo tài khoản")"
+                      Icon="@(LaDoiMatKhau ? "key" : "person_add")"
+                      ButtonStyle="ButtonStyle.Primary"
+                      Click="@LuuAsync" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public ThongTinPhienDangNhap PhienNguoiTao { get; set; } = new();
+    [Parameter] public string LoaiDoiTuong { get; set; } = "HocVien"; // HocVien | CanBo
+    [Parameter] public string MaDoiTuong { get; set; } = "";
+    [Parameter] public string TenHienThi { get; set; } = "";
+    [Parameter] public string? TenDangNhapHienTai { get; set; }
+    [Parameter] public string? EmailHienTai { get; set; }
+    [Parameter] public bool LaDoiMatKhau { get; set; }
+
+    private string tenDangNhap = "";
+    private string email = "";
+    private string matKhau = "";
+    private string xacNhan = "";
+    private string? loi;
+
+    protected override void OnInitialized()
+    {
+        tenDangNhap = !string.IsNullOrWhiteSpace(TenDangNhapHienTai)
+            ? TenDangNhapHienTai
+            : MaDoiTuong.ToLowerInvariant();
+        email = EmailHienTai ?? "";
+    }
+
+    private void LuuAsync()
+    {
+        loi = null;
+        if (matKhau != xacNhan)
+        {
+            loi = "Mật khẩu xác nhận không khớp.";
+            return;
+        }
+
+        var yeuCau = new YeuCauCapTaiKhoan
+        {
+            LoaiDoiTuong = LoaiDoiTuong,
+            MaDoiTuong = MaDoiTuong,
+            TenDangNhap = tenDangNhap,
+            Email = email,
+            MatKhauMoi = matKhau
+        };
+
+        var (ok, msg) = LaDoiMatKhau
+            ? TaiKhoanRepo.DoiMatKhauChoDoiTuong(PhienNguoiTao, yeuCau)
+            : TaiKhoanRepo.TaoTaiKhoanChoDoiTuong(PhienNguoiTao, yeuCau);
+
+        if (!ok)
+        {
+            loi = msg;
+            return;
+        }
+
+        NotifSvc.Notify(NotificationSeverity.Success, "Tài khoản", msg);
+        DialogSvc.Close(true);
+    }
+}

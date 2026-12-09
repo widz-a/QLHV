@@ -1,0 +1,180 @@
+@page "/khen-thuong-ky-luat"
+@inject HocTapRenLuyenRepository HocTapRepo
+@inject HoSoDonViRepository HoSoRepo
+@inject NotificationService NotifSvc
+
+<PageTitle>Khen thưởng & Kỷ luật — @CauHinh.TenTruong</PageTitle>
+
+<div class="page-masthead">
+    <div>
+        <div class="page-kicker">Quản lý thi đua • Chấp hành Điều lệnh CAND</div>
+        <h1 class="page-title">Hồ sơ Khen thưởng & Kỷ luật Học viên</h1>
+        <p class="page-subtitle">Theo dõi các quyết định khen thưởng phong trào thi đua và xử lý vi phạm điều lệnh, nội vụ.</p>
+    </div>
+    @if (Phien.LaCanBoHoacAdmin)
+    {
+        <RadzenButton Text="Ghi nhận quyết định mới" Icon="add_task" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => { form = new KhenThuongKyLuat { MaHocVien = dsHocVien.FirstOrDefault()?.MaHocVien ?? "" }; moForm = true; })" />
+    }
+</div>
+
+@if (moForm && Phien.LaCanBoHoacAdmin)
+{
+    <section class="panel-box amber">
+        <div class="panel-head">
+            <h2 class="panel-title">Cập nhật Quyết định Khen thưởng / Kỷ luật</h2>
+        </div>
+        <div class="form-grid-3">
+            <div class="field-col">
+                <label class="field-label">Học viên *</label>
+                <RadzenDropDown @bind-Value="form.MaHocVien" Data="@dsHocVien" ValueProperty="MaHocVien" AllowFiltering="true" Style="width:100%">
+                    <Template Context="h">@h.HoVaTen (@h.MaHocVien - @h.MaTrungDoi)</Template>
+                </RadzenDropDown>
+            </div>
+            <div class="field-col">
+                <label class="field-label">Phân loại *</label>
+                <RadzenDropDown @bind-Value="form.LoaiHoSo" Data="@dsLoai" TextProperty="Ten" ValueProperty="Ma" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Hình thức *</label>
+                <RadzenTextBox @bind-Value="form.HinhThuc" Placeholder="VD: Giấy khen Giám đốc HV / Khiển trách" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Số quyết định *</label>
+                <RadzenTextBox @bind-Value="form.SoQuyetDinh" Placeholder="VD: 425/QĐ-T01" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Ngày ban hành *</label>
+                <RadzenDatePicker @bind-Value="form.NgayQuyetDinh" DateFormat="dd/MM/yyyy" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Cấp ký quyết định *</label>
+                <RadzenTextBox @bind-Value="form.CapQuyetDinh" Style="width:100%" />
+            </div>
+            <div class="field-col col-span-3">
+                <label class="field-label">Nội dung / Lý do chi tiết *</label>
+                <RadzenTextArea @bind-Value="form.NoiDung" Rows="2" Style="width:100%" />
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+            <RadzenButton Text="Hủy" ButtonStyle="ButtonStyle.Light" Click="@(() => moForm = false)" />
+            <RadzenButton Text="Lưu quyết định" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@LuuHoSo" />
+        </div>
+    </section>
+}
+
+<section class="panel-box oxblood">
+    <div class="filter-bar">
+        @if (!Phien.LaHocVien)
+        {
+            <div class="field-col" style="min-width:180px">
+                <label class="field-label">Trung đội</label>
+                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                                AllowClear="true" Placeholder="Tất cả trung đội" Change="@TaiDuLieu" Style="width:100%" />
+            </div>
+        }
+        <div class="field-col" style="min-width:180px">
+            <label class="field-label">Loại quyết định</label>
+            <RadzenDropDown @bind-Value="locLoai" Data="@dsLoai" TextProperty="Ten" ValueProperty="Ma"
+                            AllowClear="true" Placeholder="Tất cả" Change="@TaiDuLieu" Style="width:100%" />
+        </div>
+    </div>
+
+    <RadzenDataGrid Data="@danhSach" TItem="KhenThuongKyLuat" AllowPaging="true" PageSize="10" Density="Density.Compact">
+        <Columns>
+            <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Ngày QĐ" Width="105px">
+                <Template Context="k"><span class="num">@k.NgayQuyetDinh.ToString("dd/MM/yyyy")</span></Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Loại" Width="115px">
+                <Template Context="k">
+                    @if (k.LoaiHoSo == "KhenThuong")
+                    {
+                        <span class="tag-badge tag-petrol">Khen thưởng</span>
+                    }
+                    else
+                    {
+                        <span class="tag-badge tag-crimson">Kỷ luật</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Học viên" Width="185px">
+                <Template Context="k">
+                    <strong>@k.HoVaTen</strong>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">@k.MaHocVien • @k.MaTrungDoi (@k.TenTieuDoi)</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Hình thức & Số QĐ" Width="210px">
+                <Template Context="k">
+                    <strong>@k.HinhThuc</strong>
+                    <div class="num" style="font-size:11.5px;color:var(--ink-secondary)">Số: @k.SoQuyetDinh (@k.CapQuyetDinh)</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="KhenThuongKyLuat" Property="NoiDung" Title="Nội dung / Lý do" />
+            @if (Phien.LaCanBoHoacAdmin)
+            {
+                <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Thao tác" Width="105px">
+                    <Template Context="k">
+                        <div style="display:flex;gap:5px">
+                            <RadzenButton Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                                          Click="@(() => { form = k; moForm = true; })" />
+                            <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                          Click="@(() => Xoa(k.MaHoSo))" />
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+            }
+        </Columns>
+    </RadzenDataGrid>
+</section>
+
+@code {
+    [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+
+    private sealed record MucLoai(string Ma, string Ten);
+    private readonly List<MucLoai> dsLoai =
+    [
+        new("KhenThuong", "Khen thưởng"),
+        new("KyLuat", "Kỷ luật")
+    ];
+
+    private List<KhenThuongKyLuat> danhSach = [];
+    private List<TrungDoi> dsTrungDoi = [];
+    private List<HocVien> dsHocVien = [];
+    private string? locTrungDoi;
+    private string? locLoai;
+    private bool moForm;
+    private KhenThuongKyLuat form = new();
+
+    protected override void OnInitialized()
+    {
+        dsTrungDoi = HoSoRepo.LayDanhSachTrungDoi();
+        dsHocVien = HoSoRepo.LayDanhSachHocVien();
+        TaiDuLieu();
+    }
+
+    private void TaiDuLieu()
+    {
+        string? td = Phien.LaHocVien ? Phien.MaTrungDoi : locTrungDoi;
+        string? hv = Phien.LaHocVien && !Phien.LaBT_BP ? Phien.MaHocVien : null;
+        danhSach = HocTapRepo.LayDanhSachKhenThuongKyLuat(td, locLoai, hv);
+    }
+
+    private void LuuHoSo()
+    {
+        var (ok, msg) = HocTapRepo.LuuKhenThuongKyLuat(Phien, form);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Thi đua - Kỷ luật", msg);
+        if (ok)
+        {
+            moForm = false;
+            TaiDuLieu();
+        }
+    }
+
+    private void Xoa(int maHoSo)
+    {
+        var (ok, msg) = HocTapRepo.XoaKhenThuongKyLuat(Phien, maHoSo);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Xóa hồ sơ", msg);
+        if (ok) TaiDuLieu();
+    }
+}

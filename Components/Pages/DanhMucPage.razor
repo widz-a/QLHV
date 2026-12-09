@@ -1,0 +1,240 @@
+@page "/danh-muc"
+@inject HoSoDonViRepository HoSoRepo
+@inject CauHinhService CauHinhSvc
+@inject NotificationService NotifSvc
+
+<PageTitle>Danh mục & Cấu hình trường — @CauHinh.TenTruong</PageTitle>
+
+<div class="page-masthead">
+    <div>
+        <div class="page-kicker">Quản trị hệ thống cấp cao • Dành riêng cho Admin</div>
+        <h1 class="page-title">Bảng Danh mục Chuẩn & Cấu hình `config.json`</h1>
+        <p class="page-subtitle">
+            Chỉ tài khoản Admin mới có thẩm quyền chỉnh sửa các bảng danh mục (Chức vụ, Mối quan hệ gia đình, Đối tượng tuyển sinh) và tệp cấu hình trường.
+        </p>
+    </div>
+</div>
+
+@if (!Phien.LaAdmin)
+{
+    <div class="panel-box crimson">
+        <h2 class="panel-title">Giới hạn thẩm quyền</h2>
+        <p>Chỉ tài khoản Quản trị viên (Admin) mới được phép truy cập và chỉnh sửa phân hệ Danh mục hệ thống.</p>
+    </div>
+}
+else
+{
+    <RadzenTabs RenderMode="TabRenderMode.Client">
+        <Tabs>
+            <RadzenTabsItem Text="1. Cấu hình Tên trường (config.json)" Icon="settings_applications">
+                <div class="panel-box oxblood" style="margin-top:10px">
+                    <div class="form-grid-3">
+                        <div class="field-col">
+                            <label class="field-label">Cơ quan chủ quản</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.CoQuanChuQuan" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Tên Học viện / Trường CAND *</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.TenTruong" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Ký hiệu trường</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.KyHieuTruong" Style="width:100%" />
+                        </div>
+                        <div class="field-col col-span-2">
+                            <label class="field-label">Tên Hệ thống hiển thị</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.TenHeThong" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Đơn vị quản lý học viên</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.TenPhongQuanLy" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Năm học điều hành hiện tại</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.NamHocHienTai" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Học kỳ hiện tại</label>
+                            <RadzenNumeric TValue="int" @bind-Value="banSaoCauHinh.HocKyHienTai" Min="1" Max="3" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Địa chỉ đơn vị</label>
+                            <RadzenTextBox @bind-Value="banSaoCauHinh.DiaChi" Style="width:100%" />
+                        </div>
+                    </div>
+                    <div style="text-align:right;margin-top:14px">
+                        <RadzenButton Text="Ghi trực tiếp vào config.json" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@LuuFileConfigJson" />
+                    </div>
+                </div>
+            </RadzenTabsItem>
+
+            <RadzenTabsItem Text="@($"2. Chức vụ học viên ({dsChucVu.Count})")" Icon="stars">
+                <div class="filter-bar" style="margin-top:10px">
+                    <div class="field-col" style="width:130px">
+                        <label class="field-label">Mã viết tắt *</label>
+                        <RadzenTextBox @bind-Value="cvMoi.MaChucVu" Placeholder="VD: BT, AT..." Style="width:100%" />
+                    </div>
+                    <div class="field-col" style="flex:1">
+                        <label class="field-label">Tên đầy đủ chức vụ *</label>
+                        <RadzenTextBox @bind-Value="cvMoi.TenChucVu" Style="width:100%" />
+                    </div>
+                    <div class="field-col" style="width:200px">
+                        <label class="field-label">Nhóm cấp</label>
+                        <RadzenDropDown @bind-Value="cvMoi.NhomChucVu" Data="@(new[] { "Trung đội / Học viện", "Tiểu đội / Chi bộ" })" Style="width:100%" />
+                    </div>
+                    <div class="field-col" style="width:90px">
+                        <label class="field-label">Thứ tự</label>
+                        <RadzenNumeric TValue="int" @bind-Value="cvMoi.ThuTu" Style="width:100%" />
+                    </div>
+                    <RadzenButton Text="Lưu chức vụ" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@LuuChucVu" />
+                </div>
+
+                <RadzenDataGrid Data="@dsChucVu" TItem="DanhMucChucVu" Density="Density.Compact">
+                    <Columns>
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Property="ThuTu" Title="TT" Width="65px" />
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Property="MaChucVu" Title="Ký hiệu" Width="110px" />
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Property="TenChucVu" Title="Tên chức vụ học viên" />
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Property="NhomChucVu" Title="Phân nhóm" Width="190px" />
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Title="Thao tác" Width="110px">
+                            <Template Context="c">
+                                <div style="display:flex;gap:5px">
+                                    <RadzenButton Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                                                  Click="@(() => cvMoi = new DanhMucChucVu { MaChucVu = c.MaChucVu, TenChucVu = c.TenChucVu, NhomChucVu = c.NhomChucVu, ThuTu = c.ThuTu })" />
+                                    <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                                  Click="@(() => XoaChucVu(c.MaChucVu))" />
+                                </div>
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            </RadzenTabsItem>
+
+            <RadzenTabsItem Text="3. Quan hệ gia đình & Đối tượng tuyển sinh" Icon="category">
+                <div class="form-grid-2" style="margin-top:10px">
+                    <div class="panel-box">
+                        <h3 class="panel-title" style="margin-bottom:10px">Mối quan hệ với học viên</h3>
+                        <div class="filter-bar">
+                            <RadzenTextBox @bind-Value="qhMoi.MaQuanHe" Placeholder="Mã (VD: ONG)" Style="width:110px" />
+                            <RadzenTextBox @bind-Value="qhMoi.TenQuanHe" Placeholder="Tên quan hệ" Style="flex:1" />
+                            <RadzenButton Text="Lưu" Icon="save" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@LuuQuanHe" />
+                        </div>
+                        <RadzenDataGrid Data="@dsQuanHe" TItem="DanhMucQuanHeGiaDinh" Density="Density.Compact">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Property="MaQuanHe" Title="Mã" Width="90px" />
+                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Property="TenQuanHe" Title="Mối quan hệ" />
+                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Title="Xóa" Width="70px">
+                                    <Template Context="q">
+                                        <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                                      Click="@(() => XoaQuanHe(q.MaQuanHe))" />
+                                    </Template>
+                                </RadzenDataGridColumn>
+                            </Columns>
+                        </RadzenDataGrid>
+                    </div>
+
+                    <div class="panel-box amber">
+                        <h3 class="panel-title" style="margin-bottom:10px">Đối tượng tuyển sinh</h3>
+                        <div class="filter-bar">
+                            <RadzenTextBox @bind-Value="dtMoi.MaDoiTuong" Placeholder="Mã (VD: CTQT)" Style="width:110px" />
+                            <RadzenTextBox @bind-Value="dtMoi.TenDoiTuong" Placeholder="Tên đối tượng tuyển sinh" Style="flex:1" />
+                            <RadzenButton Text="Lưu" Icon="save" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@LuuDoiTuong" />
+                        </div>
+                        <RadzenDataGrid Data="@dsDoiTuong" TItem="DanhMucDoiTuongTuyenSinh" Density="Density.Compact">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Property="MaDoiTuong" Title="Mã" Width="90px" />
+                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Property="TenDoiTuong" Title="Tên đối tượng" />
+                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Title="Xóa" Width="70px">
+                                    <Template Context="d">
+                                        <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                                      Click="@(() => XoaDoiTuong(d.MaDoiTuong))" />
+                                    </Template>
+                                </RadzenDataGridColumn>
+                            </Columns>
+                        </RadzenDataGrid>
+                    </div>
+                </div>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
+}
+
+@code {
+    [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+    [CascadingParameter(Name = "LamMoiCauHinh")] public Action? LamMoiCauHinh { get; set; }
+
+    private CauHinhTruong banSaoCauHinh = new();
+    private List<DanhMucChucVu> dsChucVu = [];
+    private List<DanhMucQuanHeGiaDinh> dsQuanHe = [];
+    private List<DanhMucDoiTuongTuyenSinh> dsDoiTuong = [];
+
+    private DanhMucChucVu cvMoi = new() { ThuTu = 17 };
+    private DanhMucQuanHeGiaDinh qhMoi = new() { ThuTu = 9 };
+    private DanhMucDoiTuongTuyenSinh dtMoi = new() { ThuTu = 5 };
+
+    protected override void OnInitialized()
+    {
+        banSaoCauHinh = CauHinhSvc.DocCauHinh();
+        TaiDanhMuc();
+    }
+
+    private void TaiDanhMuc()
+    {
+        dsChucVu = HoSoRepo.LayDanhMucChucVu();
+        dsQuanHe = HoSoRepo.LayDanhMucQuanHe();
+        dsDoiTuong = HoSoRepo.LayDanhMucDoiTuongTuyenSinh();
+    }
+
+    private void LuuFileConfigJson()
+    {
+        if (!Phien.LaAdmin) return;
+        CauHinhSvc.LuuCauHinh(banSaoCauHinh);
+        LamMoiCauHinh?.Invoke();
+        NotifSvc.Notify(NotificationSeverity.Success, "config.json", "Đã lưu cấu hình tên trường và cập nhật giao diện.");
+    }
+
+    private void LuuChucVu()
+    {
+        bool laMoi = dsChucVu.All(x => !string.Equals(x.MaChucVu, cvMoi.MaChucVu, StringComparison.OrdinalIgnoreCase));
+        var (ok, msg) = HoSoRepo.LuuDanhMucChucVu(Phien, cvMoi, laMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Danh mục chức vụ", msg);
+        if (ok) { TaiDanhMuc(); cvMoi = new DanhMucChucVu { ThuTu = dsChucVu.Count + 1 }; }
+    }
+
+    private void XoaChucVu(string ma)
+    {
+        var (ok, msg) = HoSoRepo.XoaDanhMucChucVu(Phien, ma);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Danh mục", msg);
+        if (ok) TaiDanhMuc();
+    }
+
+    private void LuuQuanHe()
+    {
+        bool laMoi = dsQuanHe.All(x => !string.Equals(x.MaQuanHe, qhMoi.MaQuanHe, StringComparison.OrdinalIgnoreCase));
+        var (ok, msg) = HoSoRepo.LuuDanhMucQuanHe(Phien, qhMoi, laMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Quan hệ gia đình", msg);
+        if (ok) { TaiDanhMuc(); qhMoi = new DanhMucQuanHeGiaDinh { ThuTu = dsQuanHe.Count + 1 }; }
+    }
+
+    private void XoaQuanHe(string ma)
+    {
+        var (ok, msg) = HoSoRepo.XoaDanhMucQuanHe(Phien, ma);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Danh mục", msg);
+        if (ok) TaiDanhMuc();
+    }
+
+    private void LuuDoiTuong()
+    {
+        bool laMoi = dsDoiTuong.All(x => !string.Equals(x.MaDoiTuong, dtMoi.MaDoiTuong, StringComparison.OrdinalIgnoreCase));
+        var (ok, msg) = HoSoRepo.LuuDanhMucDoiTuongTuyenSinh(Phien, dtMoi, laMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Đối tượng tuyển sinh", msg);
+        if (ok) { TaiDanhMuc(); dtMoi = new DanhMucDoiTuongTuyenSinh { ThuTu = dsDoiTuong.Count + 1 }; }
+    }
+
+    private void XoaDoiTuong(string ma)
+    {
+        var (ok, msg) = HoSoRepo.XoaDanhMucDoiTuongTuyenSinh(Phien, ma);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Danh mục", msg);
+        if (ok) TaiDanhMuc();
+    }
+}

@@ -1,0 +1,468 @@
+@page "/dang-nhap"
+@page "/Login"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@implements IDisposable
+@inject TaiKhoanRepository TaiKhoanRepo
+@inject CauHinhService CauHinhSvc
+@inject PhienNguoiDungService PhienService
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>@(chuaCoAdmin ? "Khởi tạo Admin hệ thống" : (dangQuenMatKhau ? "Khôi phục mật khẩu" : "Đăng nhập")) — @cauHinh.TenTruong</PageTitle>
+
+<div class="auth-backdrop" style="background-image:url('@cauHinh.AnhNenDangNhap')">
+    <div class="auth-frame">
+        <section class="auth-heraldry">
+            <div>
+                <div class="heraldry-badge" aria-hidden="true">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L14.9 8.26L21.8 9.27L16.8 14.14L17.98 21.02L12 17.77L6.02 21.02L7.2 14.14L2.2 9.27L9.1 8.26L12 2Z"
+                              fill="#FFF3B0" stroke="#E09F3E" stroke-width="1.2" />
+                    </svg>
+                </div>
+                <div class="heraldry-ministry">@cauHinh.CoQuanChuQuan • @cauHinh.KyHieuTruong</div>
+                <h1 class="heraldry-school">@cauHinh.TenTruong</h1>
+                <div class="heraldry-system">@cauHinh.TenHeThong</div>
+            </div>
+
+            <div class="heraldry-footer">
+                <div><strong>Đơn vị vận hành:</strong> @cauHinh.TenPhongQuanLy</div>
+                <div><strong>Năm học điều hành:</strong> @cauHinh.NamHocHienTai (Học kỳ @cauHinh.HocKyHienTai)</div>
+                <div style="margin-top:4px;opacity:0.85">Kết nối an toàn qua tầng Backend API nội bộ.</div>
+            </div>
+        </section>
+
+        <section class="auth-form-pane">
+            @if (chuaCoAdmin)
+            {
+                <span class="setup-ribbon">Thiết lập lần đầu tiên</span>
+                <h2 class="auth-heading">Khởi tạo Tài khoản Admin</h2>
+                <p class="auth-desc">
+                    Hệ thống phát hiện chưa có tài khoản Quản trị viên (Admin). Vui lòng thiết lập tài khoản Admin gốc kèm Gmail khôi phục.
+                </p>
+
+                @if (!string.IsNullOrEmpty(thongBaoLoi))
+                {
+                    <div class="auth-error">@thongBaoLoi</div>
+                }
+
+                <div style="display:grid;gap:12px">
+                    <div class="field-col">
+                        <label class="field-label">Tên đăng nhập Admin *</label>
+                        <RadzenTextBox @bind-Value="formAdmin.TenDangNhap" Placeholder="Ví dụ: admin" Style="width:100%" />
+                    </div>
+                    <div class="field-col">
+                        <label class="field-label">Họ và tên / Chức danh hiển thị *</label>
+                        <RadzenTextBox @bind-Value="formAdmin.HoVaTenHienThi" Placeholder="Quản trị viên Hệ thống PQLHV" Style="width:100%" />
+                    </div>
+                    <div class="field-col">
+                        <label class="field-label">Gmail khôi phục mật khẩu *</label>
+                        <RadzenTextBox @bind-Value="formAdmin.Email" Placeholder="vd: quantri.pqlhv@gmail.com" Style="width:100%" />
+                    </div>
+                    <div class="field-col">
+                        <label class="field-label">Mật khẩu Admin *</label>
+                        <ONhapMatKhau @bind-Value="formAdmin.MatKhau" Placeholder="Tối thiểu 6 ký tự" Autocomplete="new-password" HienCanhBaoCapsLock="true" />
+                    </div>
+                    <div class="field-col">
+                        <label class="field-label">Nhập lại mật khẩu *</label>
+                        <ONhapMatKhau @bind-Value="formAdmin.XacNhanMatKhau" Placeholder="Xác nhận chính xác mật khẩu" Autocomplete="new-password" HienCanhBaoCapsLock="false" OnEnter="@XuLyKhoiTaoAdminAsync" />
+                    </div>
+
+                    <RadzenButton Text="@(dangXuLy ? "Đang khởi tạo..." : "Hoàn tất khởi tạo & Vào hệ thống")"
+                                  Icon="verified_user"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Disabled="@dangXuLy"
+                                  Style="width:100%;margin-top:4px;padding:10px"
+                                  Click="@XuLyKhoiTaoAdminAsync" />
+                </div>
+            }
+            else if (dangQuenMatKhau)
+            {
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span class="setup-ribbon" style="margin:0">Khôi phục qua Gmail OTP</span>
+                    <button type="button" class="auth-link-btn" @onclick="DongQuenMatKhau">← Quay lại đăng nhập</button>
+                </div>
+
+                <h2 class="auth-heading">Quên mật khẩu</h2>
+                <p class="auth-desc">
+                    Xác thực bằng Tên tài khoản và địa chỉ Gmail đã đăng ký để nhận mã OTP 6 chữ số đặt lại mật khẩu.
+                </p>
+
+                <ol class="otp-steps">
+                    <li class="@(buocQuen == 1 ? "active" : "done")">1. Tài khoản &amp; Gmail</li>
+                    <li class="@(buocQuen == 2 ? "active" : (buocQuen > 2 ? "done" : ""))">2. Mã OTP 6 số</li>
+                    <li class="@(buocQuen == 3 ? "active" : "")">3. Mật khẩu mới</li>
+                </ol>
+
+                @if (!string.IsNullOrEmpty(thongBaoLoi))
+                {
+                    <div class="auth-error">@thongBaoLoi</div>
+                }
+                @if (!string.IsNullOrEmpty(thongBaoThanhCong))
+                {
+                    <div class="auth-success">@thongBaoThanhCong</div>
+                }
+
+                @if (buocQuen == 1)
+                {
+                    <div style="display:grid;gap:12px">
+                        <div class="field-col">
+                            <label class="field-label">Tên tài khoản đã đăng ký *</label>
+                            <RadzenTextBox @bind-Value="formQuen.TenDangNhap" Placeholder="Ví dụ: admin hoặc b9d56001" Style="width:100%" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Địa chỉ Gmail đã đăng ký *</label>
+                            <RadzenTextBox @bind-Value="formQuen.Email" Placeholder="tenban@gmail.com" Style="width:100%" />
+                        </div>
+                        <RadzenButton Text="@(dangXuLy ? "Đang kiểm tra & gửi mã..." : "Gửi mã OTP qua Gmail")"
+                                      Icon="mark_email_read"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      Disabled="@dangXuLy"
+                                      Style="width:100%;margin-top:4px;padding:10px"
+                                      Click="@GuiOtpQuenMatKhauAsync" />
+                    </div>
+                }
+                else if (buocQuen == 2)
+                {
+                    <div style="display:grid;gap:12px">
+                        @if (!string.IsNullOrEmpty(maOtpDevHienThi))
+                        {
+                            <div class="formula-banner" style="margin:0">
+                                <strong>Chế độ thử nghiệm cục bộ (chưa cấu hình SMTP Gmail):</strong><br />
+                                Mã OTP kiểm thử của bạn là: <strong class="num" style="font-size:16px">@maOtpDevHienThi</strong>
+                            </div>
+                        }
+
+                        <div class="field-col">
+                            <label class="field-label">Nhập mã OTP gồm 6 chữ số *</label>
+                            <RadzenTextBox @bind-Value="maOtpNhap" MaxLength="6" Placeholder="Nhập 6 chữ số OTP"
+                                           Style="width:100%;letter-spacing:4px;font-weight:800;font-size:16px" />
+                        </div>
+
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <RadzenButton Text="@(giayDemNguoc > 0 ? $"Gửi lại mã sau {giayDemNguoc}s" : "Gửi lại mã OTP")"
+                                          Icon="refresh"
+                                          ButtonStyle="ButtonStyle.Secondary"
+                                          Disabled="@(dangXuLy || giayDemNguoc > 0)"
+                                          Style="flex:1"
+                                          Click="@GuiOtpQuenMatKhauAsync" />
+                            <RadzenButton Text="@(dangXuLy ? "Đang kiểm tra..." : "Xác nhận OTP")"
+                                          Icon="verified"
+                                          ButtonStyle="ButtonStyle.Primary"
+                                          Disabled="@dangXuLy"
+                                          Style="flex:1"
+                                          Click="@XacMinhOtpAsync" />
+                        </div>
+                        <button type="button" class="auth-link-btn" style="justify-self:start" @onclick="@(() => { buocQuen = 1; thongBaoLoi = null; })">
+                            Thay đổi Tên tài khoản / Gmail
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div style="display:grid;gap:12px">
+                        <div class="field-col">
+                            <label class="field-label">Mật khẩu mới *</label>
+                            <ONhapMatKhau @bind-Value="matKhauQuenMoi" Placeholder="Tối thiểu 6 ký tự" Autocomplete="new-password" HienCanhBaoCapsLock="true" />
+                        </div>
+                        <div class="field-col">
+                            <label class="field-label">Nhập lại mật khẩu mới *</label>
+                            <ONhapMatKhau @bind-Value="xacNhanQuenMoi" Placeholder="Nhập lại chính xác mật khẩu mới" Autocomplete="new-password" HienCanhBaoCapsLock="false" OnEnter="@DatLaiMatKhauAsync" />
+                        </div>
+
+                        <ul class="pw-checklist">
+                            <li class="@(matKhauQuenMoi.Length >= 6 ? "ok" : "")">@(matKhauQuenMoi.Length >= 6 ? "✓" : "○") Tối thiểu 6 ký tự (khuyến nghị 8+ ký tự)</li>
+                            <li class="@(matKhauQuenMoi.Any(char.IsUpper) ? "ok" : "")">@(matKhauQuenMoi.Any(char.IsUpper) ? "✓" : "○") Có chữ cái in hoa (khuyến nghị)</li>
+                            <li class="@(matKhauQuenMoi.Any(char.IsDigit) ? "ok" : "")">@(matKhauQuenMoi.Any(char.IsDigit) ? "✓" : "○") Có chữ số (khuyến nghị)</li>
+                            <li class="@(!string.IsNullOrEmpty(matKhauQuenMoi) && matKhauQuenMoi == xacNhanQuenMoi ? "ok" : "")">@(!string.IsNullOrEmpty(matKhauQuenMoi) && matKhauQuenMoi == xacNhanQuenMoi ? "✓" : "○") Hai mật khẩu trùng khớp</li>
+                        </ul>
+
+                        <RadzenButton Text="@(dangXuLy ? "Đang cập nhật..." : "Lưu mật khẩu mới")"
+                                      Icon="save"
+                                      ButtonStyle="ButtonStyle.Primary"
+                                      Disabled="@dangXuLy"
+                                      Style="width:100%;padding:10px"
+                                      Click="@DatLaiMatKhauAsync" />
+                    </div>
+                }
+            }
+            else
+            {
+                <span class="setup-ribbon" style="background:var(--c-petrol-soft);color:var(--c-petrol-dark);border-color:var(--c-petrol)">
+                    Cổng xác thực tập trung
+                </span>
+                <h2 class="auth-heading">Đăng nhập Hệ thống</h2>
+                <p class="auth-desc">
+                    Sử dụng tài khoản được cấp bởi cấp quản lý cao hơn (Học viên, GVCN, Lãnh đạo Phòng QLHV hoặc Admin).
+                </p>
+
+                @if (!string.IsNullOrEmpty(thongBaoLoi))
+                {
+                    <div class="auth-error">@thongBaoLoi</div>
+                }
+                @if (!string.IsNullOrEmpty(thongBaoThanhCong))
+                {
+                    <div class="auth-success">@thongBaoThanhCong</div>
+                }
+
+                <div style="display:grid;gap:13px">
+                    <div class="field-col">
+                        <label class="field-label">Tên đăng nhập</label>
+                        <RadzenTextBox @bind-Value="formDangNhap.TenDangNhap" Placeholder="Nhập mã tài khoản" Style="width:100%" />
+                    </div>
+                    <div class="field-col">
+                        <label class="field-label">Mật khẩu</label>
+                        <ONhapMatKhau @bind-Value="formDangNhap.MatKhau" Placeholder="Nhập mật khẩu" Autocomplete="current-password" HienCanhBaoCapsLock="true" OnEnter="@XuLyDangNhapAsync" />
+                    </div>
+
+                    <div class="auth-row-actions">
+                        <button type="button" class="auth-link-btn" @onclick="MoQuenMatKhau">
+                            Quên mật khẩu qua Gmail?
+                        </button>
+                    </div>
+
+                    <RadzenButton Text="@(dangXuLy ? "Đang xác thực..." : "Đăng nhập điều hành")"
+                                  Icon="login"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Disabled="@dangXuLy"
+                                  Style="width:100%;margin-top:2px;padding:10px"
+                                  Click="@XuLyDangNhapAsync" />
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@code {
+    private CauHinhTruong cauHinh = new();
+    private bool chuaCoAdmin;
+    private bool dangQuenMatKhau;
+    private int buocQuen = 1;
+    private bool dangXuLy;
+    private string? thongBaoLoi;
+    private string? thongBaoThanhCong;
+
+    private YeuCauKhoiTaoAdmin formAdmin = new();
+    private YeuCauDangNhap formDangNhap = new();
+    private YeuCauGuiOtpQuenMatKhau formQuen = new();
+    private string maOtpNhap = "";
+    private string? maOtpDevHienThi;
+    private string matKhauQuenMoi = "";
+    private string xacNhanQuenMoi = "";
+
+    private int giayDemNguoc;
+    private PeriodicTimer? boDem;
+    private CancellationTokenSource? huyDem;
+
+    private sealed class KetQuaApiJs
+    {
+        public bool Ok { get; set; }
+        public int Status { get; set; }
+        public string ThongBao { get; set; } = "";
+        public bool DaGuiEmailThat { get; set; }
+        public string? MaOtpDuPhong { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        cauHinh = CauHinhSvc.DocCauHinh();
+        chuaCoAdmin = !TaiKhoanRepo.DaCoTaiKhoanAdmin();
+
+        if (!chuaCoAdmin)
+        {
+            var phien = await PhienService.LayPhienHienTaiAsync();
+            if (phien is not null)
+                Nav.NavigateTo("/", replace: true);
+        }
+    }
+
+    private async Task XuLyKhoiTaoAdminAsync()
+    {
+        thongBaoLoi = null;
+        thongBaoThanhCong = null;
+        dangXuLy = true;
+        try
+        {
+            var kq = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/khoi-tao-admin", formAdmin);
+            if (!kq.Ok)
+            {
+                thongBaoLoi = kq.ThongBao;
+                chuaCoAdmin = !TaiKhoanRepo.DaCoTaiKhoanAdmin();
+                return;
+            }
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    private async Task XuLyDangNhapAsync()
+    {
+        thongBaoLoi = null;
+        thongBaoThanhCong = null;
+        dangXuLy = true;
+        try
+        {
+            var kq = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/dang-nhap", formDangNhap);
+            if (!kq.Ok)
+            {
+                thongBaoLoi = kq.ThongBao;
+                return;
+            }
+            Nav.NavigateTo("/", forceLoad: true);
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    private void MoQuenMatKhau()
+    {
+        thongBaoLoi = null;
+        thongBaoThanhCong = null;
+        dangQuenMatKhau = true;
+        buocQuen = 1;
+        maOtpNhap = "";
+        maOtpDevHienThi = null;
+        matKhauQuenMoi = "";
+        xacNhanQuenMoi = "";
+        formQuen = new YeuCauGuiOtpQuenMatKhau
+        {
+            TenDangNhap = formDangNhap.TenDangNhap?.Trim() ?? ""
+        };
+    }
+
+    private void DongQuenMatKhau()
+    {
+        DungBoDem();
+        dangQuenMatKhau = false;
+        thongBaoLoi = null;
+    }
+
+    private async Task GuiOtpQuenMatKhauAsync()
+    {
+        thongBaoLoi = null;
+        thongBaoThanhCong = null;
+        dangXuLy = true;
+        try
+        {
+            var kq = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/quen-mat-khau/gui-otp", formQuen);
+            if (!kq.Ok)
+            {
+                thongBaoLoi = kq.ThongBao;
+                return;
+            }
+
+            maOtpDevHienThi = kq.DaGuiEmailThat ? null : kq.MaOtpDuPhong;
+            thongBaoThanhCong = kq.ThongBao;
+            buocQuen = 2;
+            BatDauDemNguoc(60);
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    private async Task XacMinhOtpAsync()
+    {
+        thongBaoLoi = null;
+        thongBaoThanhCong = null;
+        dangXuLy = true;
+        try
+        {
+            var yeuCau = new YeuCauXacMinhOtp
+            {
+                TenDangNhap = formQuen.TenDangNhap,
+                Email = formQuen.Email,
+                MaOtp = maOtpNhap
+            };
+            var kq = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/quen-mat-khau/xac-minh-otp", yeuCau);
+            if (!kq.Ok)
+            {
+                thongBaoLoi = kq.ThongBao;
+                return;
+            }
+
+            buocQuen = 3;
+            thongBaoThanhCong = "Mã OTP chính xác. Vui lòng thiết lập mật khẩu mới.";
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    private async Task DatLaiMatKhauAsync()
+    {
+        thongBaoLoi = null;
+        thongBaoThanhCong = null;
+        dangXuLy = true;
+        try
+        {
+            var yeuCau = new YeuCauDatLaiMatKhauOtp
+            {
+                TenDangNhap = formQuen.TenDangNhap,
+                Email = formQuen.Email,
+                MaOtp = maOtpNhap,
+                MatKhauMoi = matKhauQuenMoi,
+                XacNhanMatKhau = xacNhanQuenMoi
+            };
+            var kq = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/quen-mat-khau/dat-lai-mat-khau", yeuCau);
+            if (!kq.Ok)
+            {
+                thongBaoLoi = kq.ThongBao;
+                return;
+            }
+
+            DungBoDem();
+            formDangNhap.TenDangNhap = formQuen.TenDangNhap.Trim();
+            formDangNhap.MatKhau = "";
+            dangQuenMatKhau = false;
+            thongBaoThanhCong = kq.ThongBao;
+        }
+        finally
+        {
+            dangXuLy = false;
+        }
+    }
+
+    private void BatDauDemNguoc(int soGiay)
+    {
+        DungBoDem();
+        giayDemNguoc = soGiay;
+        huyDem = new CancellationTokenSource();
+        var token = huyDem.Token;
+        boDem = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                while (await boDem.WaitForNextTickAsync(token))
+                {
+                    if (giayDemNguoc > 0) giayDemNguoc--;
+                    await InvokeAsync(StateHasChanged);
+                    if (giayDemNguoc <= 0) break;
+                }
+            }
+            catch (OperationCanceledException) { }
+        }, token);
+    }
+
+    private void DungBoDem()
+    {
+        try { huyDem?.Cancel(); } catch { }
+        boDem?.Dispose();
+        huyDem?.Dispose();
+        boDem = null;
+        huyDem = null;
+        giayDemNguoc = 0;
+    }
+
+    public void Dispose() => DungBoDem();
+}

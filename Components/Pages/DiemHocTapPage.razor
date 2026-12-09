@@ -1,0 +1,346 @@
+@page "/diem-hoc-tap"
+@inject HocTapRenLuyenRepository HocTapRepo
+@inject HoSoDonViRepository HoSoRepo
+@inject NotificationService NotifSvc
+
+<PageTitle>Điểm học tập — @CauHinh.TenTruong</PageTitle>
+
+<div class="page-masthead">
+    <div>
+        <div class="page-kicker">Quản lý đào tạo • Bảng điểm học phần chuẩn quy chế</div>
+        <h1 class="page-title">Điểm học tập & Lịch thi Cuối học phần</h1>
+        <p class="page-subtitle">
+            Điểm thành phần (KTTX, TH, GHP, CP) là bội số của 0,5. Hệ thống tự tính chính xác điểm BP và HP; khi chưa có điểm CP sẽ không hiển thị điểm HP.
+        </p>
+    </div>
+</div>
+
+<RadzenTabs RenderMode="TabRenderMode.Client">
+    <Tabs>
+        <RadzenTabsItem Text="1. Bảng điểm theo Lớp học phần" Icon="grading">
+            <div class="formula-banner" style="margin-top:10px">
+                <strong>Quy tắc tự động tính điểm:</strong>
+                Điểm BP = <code>(KTTX + TH + 2×GHP)/4</code> (môn có TH) hoặc <code>(KTTX + 2×GHP)/3</code> (môn không TH) •
+                Điểm HP = <code>BP×0,4 + CP×60%</code> • Làm tròn cuối mỗi loại điểm tới bội số <code>0,5</code>
+                (<code>&lt;0,25 → 0</code>; <code>0,25..&lt;0,75 → 0,5</code>; <code>≥0,75 → 1,0</code>). Chưa có CP sẽ ẩn điểm HP.
+            </div>
+
+            <div class="filter-bar">
+                @if (!Phien.LaHocVien)
+                {
+                    <div class="field-col" style="min-width:170px">
+                        <label class="field-label">Lọc Trung đội</label>
+                        <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                                        AllowClear="true" Placeholder="Tất cả trung đội" Change="@KhiDoiTrungDoi" Style="width:100%" />
+                    </div>
+                }
+                <div class="field-col" style="flex:1;min-width:280px">
+                    <label class="field-label">Chọn Lớp học phần (Môn học - Trung đội - Học kỳ)</label>
+                    <RadzenDropDown @bind-Value="maLopHocPhanChon" Data="@dsLopHocPhan" ValueProperty="MaLopHocPhan"
+                                    Change="@TaiBangDiem" Style="width:100%">
+                        <Template Context="l">
+                            <span><strong>[@l.MaTrungDoi]</strong> @l.TenMonHoc (@l.SoTinChi TC) — HK@(l.HocKy) (@l.NamHoc)</span>
+                        </Template>
+                    </RadzenDropDown>
+                </div>
+            </div>
+
+            @if (LopDangChon is not null)
+            {
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:13px">
+                    <span class="tag-badge tag-oxblood">Môn: @LopDangChon.TenMonHoc (@LopDangChon.MaMonHoc)</span>
+                    <span class="tag-badge tag-petrol">Số tín chỉ: @LopDangChon.SoTinChi TC</span>
+                    <span class="tag-badge tag-amber">Hình thức thi CHP: @LopDangChon.HinhThucThiCuoiHocPhan</span>
+                    <span class="tag-badge tag-neutral">
+                        Ngày thi CHP: @(LopDangChon.NgayThiCuoiHocPhan?.ToString("dd/MM/yyyy") ?? "Chưa xếp lịch")
+                    </span>
+                    <span class="tag-badge tag-petrol">
+                        Công thức BP: @(LopDangChon.CoDiemTH ? "(KTTX + TH + 2×GHP) / 4" : "(KTTX + 2×GHP) / 3")
+                    </span>
+                </div>
+            }
+
+            <RadzenDataGrid Data="@bangDiem" TItem="DiemHocTap" Density="Density.Compact">
+                <Columns>
+                    <RadzenDataGridColumn TItem="DiemHocTap" Property="MaHocVien" Title="Mã HV" Width="105px" />
+                    <RadzenDataGridColumn TItem="DiemHocTap" Property="HoVaTen" Title="Họ và tên" MinWidth="175px" />
+                    <RadzenDataGridColumn TItem="DiemHocTap" Property="TenTieuDoi" Title="Tiểu đội" Width="100px" />
+
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="KTTX" Width="95px">
+                        <Template Context="d">
+                            @if (Phien.LaCanBoHoacAdmin)
+                            {
+                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemKTTX" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                               Change="@(_ => TinhThuTrenDong(d))" Style="width:76px" />
+                            }
+                            else
+                            {
+                                <span class="num">@(d.DiemKTTX?.ToString("0.0") ?? "—")</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    @if (LopDangChon?.CoDiemTH != false)
+                    {
+                        <RadzenDataGridColumn TItem="DiemHocTap" Title="TH" Width="95px">
+                            <Template Context="d">
+                                @if (Phien.LaCanBoHoacAdmin)
+                                {
+                                    <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemTH" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                                   Change="@(_ => TinhThuTrenDong(d))" Style="width:76px" />
+                                }
+                                else
+                                {
+                                    <span class="num">@(d.DiemTH?.ToString("0.0") ?? "—")</span>
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                    }
+
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="GHP" Width="95px">
+                        <Template Context="d">
+                            @if (Phien.LaCanBoHoacAdmin)
+                            {
+                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemGHP" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                               Change="@(_ => TinhThuTrenDong(d))" Style="width:76px" />
+                            }
+                            else
+                            {
+                                <span class="num">@(d.DiemGHP?.ToString("0.0") ?? "—")</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm BP (Tự tính)" Width="120px">
+                        <Template Context="d">
+                            @if (d.DiemBP.HasValue)
+                            {
+                                <span class="tag-badge tag-petrol num">@d.DiemBP.Value.ToString("0.0")</span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--ink-muted)">—</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="CP (Cuối HP)" Width="105px">
+                        <Template Context="d">
+                            @if (Phien.LaCanBoHoacAdmin)
+                            {
+                                <RadzenNumeric TValue="decimal?" @bind-Value="d.DiemCP" Min="0" Max="10" Step="0.5m" Format="0.0"
+                                               Change="@(_ => TinhThuTrenDong(d))" Style="width:78px" />
+                            }
+                            else
+                            {
+                                <span class="num">@(d.DiemCP?.ToString("0.0") ?? "Chưa thi")</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    <RadzenDataGridColumn TItem="DiemHocTap" Title="Điểm HP (Tự tính)" Width="125px">
+                        <Template Context="d">
+                            @if (d.DiemCP.HasValue && d.DiemHP.HasValue)
+                            {
+                                <span class="tag-badge @(d.DiemHP.Value < 5.0m ? "tag-crimson" : "tag-oxblood") num">
+                                    @d.DiemHP.Value.ToString("0.0")
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--ink-muted);font-size:12px" title="Chưa có điểm CP nên không hiện điểm HP"></span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+
+                    @if (Phien.LaCanBoHoacAdmin)
+                    {
+                        <RadzenDataGridColumn TItem="DiemHocTap" Title="Lưu" Width="90px">
+                            <Template Context="d">
+                                <RadzenButton Text="Lưu" Icon="save" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
+                                              Click="@(() => LuuMotDongDiem(d))" />
+                            </Template>
+                        </RadzenDataGridColumn>
+                    }
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenTabsItem>
+
+        @if (Phien.LaCanBoHoacAdmin)
+        {
+            <RadzenTabsItem Text="2. Môn học & Lịch thi theo Trung đội" Icon="calendar_month">
+                <div class="form-grid-2" style="margin-top:10px">
+                    <div class="panel-box">
+                        <div class="panel-head">
+                            <h3 class="panel-title">Danh mục Môn học (Số tín chỉ theo môn)</h3>
+                        </div>
+                        <div class="form-grid-2" style="margin-bottom:12px">
+                            <div class="field-col">
+                                <label class="field-label">Mã môn học *</label>
+                                <RadzenTextBox @bind-Value="monMoi.MaMonHoc" Placeholder="VD: NV05" Style="width:100%" />
+                            </div>
+                            <div class="field-col">
+                                <label class="field-label">Số tín chỉ *</label>
+                                <RadzenNumeric TValue="int" @bind-Value="monMoi.SoTinChi" Min="1" Max="10" Style="width:100%" />
+                            </div>
+                            <div class="field-col col-span-2">
+                                <label class="field-label">Tên môn học *</label>
+                                <RadzenTextBox @bind-Value="monMoi.TenMonHoc" Style="width:100%" />
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <RadzenCheckBox TValue="bool" @bind-Value="monMoi.CoDiemTH" Name="chkTH" />
+                                <label for="chkTH">Môn có cột điểm Thực hành (TH)</label>
+                            </div>
+                            <div style="text-align:right">
+                                <RadzenButton Text="Lưu môn học" Icon="add" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@LuuMonHocMoi" />
+                            </div>
+                        </div>
+
+                        <RadzenDataGrid Data="@dsMonHoc" TItem="MonHoc" Density="Density.Compact">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="MonHoc" Property="MaMonHoc" Title="Mã môn" Width="85px" />
+                                <RadzenDataGridColumn TItem="MonHoc" Property="TenMonHoc" Title="Tên môn học" />
+                                <RadzenDataGridColumn TItem="MonHoc" Property="SoTinChi" Title="Tín chỉ" Width="75px" />
+                                <RadzenDataGridColumn TItem="MonHoc" Title="Điểm TH" Width="85px">
+                                    <Template Context="m">@(m.CoDiemTH ? "Có TH" : "Không")</Template>
+                                </RadzenDataGridColumn>
+                            </Columns>
+                        </RadzenDataGrid>
+                    </div>
+
+                    <div class="panel-box amber">
+                        <div class="panel-head">
+                            <h3 class="panel-title">Phân lớp Học phần & Lịch thi Cuối HP (Theo lớp)</h3>
+                        </div>
+                        <div class="form-grid-2" style="margin-bottom:12px">
+                            <div class="field-col">
+                                <label class="field-label">Môn học *</label>
+                                <RadzenDropDown @bind-Value="lopMoi.MaMonHoc" Data="@dsMonHoc" TextProperty="TenMonHoc" ValueProperty="MaMonHoc" Style="width:100%" />
+                            </div>
+                            <div class="field-col">
+                                <label class="field-label">Trung đội (Lớp) *</label>
+                                <RadzenDropDown @bind-Value="lopMoi.MaTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi" Style="width:100%" />
+                            </div>
+                            <div class="field-col">
+                                <label class="field-label">Năm học *</label>
+                                <RadzenTextBox @bind-Value="lopMoi.NamHoc" Style="width:100%" />
+                            </div>
+                            <div class="field-col">
+                                <label class="field-label">Học kỳ *</label>
+                                <RadzenNumeric TValue="int" @bind-Value="lopMoi.HocKy" Min="1" Max="3" Style="width:100%" />
+                            </div>
+                            <div class="field-col">
+                                <label class="field-label">Hình thức thi cuối HP *</label>
+                                <RadzenTextBox @bind-Value="lopMoi.HinhThucThiCuoiHocPhan" Placeholder="Tự luận / Vấn đáp / Thực hành" Style="width:100%" />
+                            </div>
+                            <div class="field-col">
+                                <label class="field-label">Ngày thi cuối HP</label>
+                                <RadzenDatePicker TValue="DateTime?" @bind-Value="lopMoi.NgayThiCuoiHocPhan" DateFormat="dd/MM/yyyy" Style="width:100%" />
+                            </div>
+                        </div>
+                        <div style="text-align:right;margin-bottom:10px">
+                            <RadzenButton Text="Lưu lớp học phần & Lịch thi" Icon="event_available" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@LuuLopHocPhanMoi" />
+                        </div>
+
+                        <RadzenDataGrid Data="@dsLopHocPhan" TItem="LopHocPhanTrungDoi" AllowPaging="true" PageSize="6" Density="Density.Compact">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="LopHocPhanTrungDoi" Property="MaTrungDoi" Title="Lớp" Width="80px" />
+                                <RadzenDataGridColumn TItem="LopHocPhanTrungDoi" Property="TenMonHoc" Title="Môn học" />
+                                <RadzenDataGridColumn TItem="LopHocPhanTrungDoi" Property="HinhThucThiCuoiHocPhan" Title="Hình thức thi" Width="135px" />
+                                <RadzenDataGridColumn TItem="LopHocPhanTrungDoi" Title="Ngày thi" Width="100px">
+                                    <Template Context="l"><span class="num">@(l.NgayThiCuoiHocPhan?.ToString("dd/MM/yyyy") ?? "—")</span></Template>
+                                </RadzenDataGridColumn>
+                            </Columns>
+                        </RadzenDataGrid>
+                    </div>
+                </div>
+            </RadzenTabsItem>
+        }
+    </Tabs>
+</RadzenTabs>
+
+@code {
+    [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+
+    private List<TrungDoi> dsTrungDoi = [];
+    private List<MonHoc> dsMonHoc = [];
+    private List<LopHocPhanTrungDoi> dsLopHocPhan = [];
+    private List<DiemHocTap> bangDiem = [];
+
+    private string? locTrungDoi;
+    private int maLopHocPhanChon;
+    private MonHoc monMoi = new() { SoTinChi = 3, CoDiemTH = true };
+    private LopHocPhanTrungDoi lopMoi = new();
+
+    private LopHocPhanTrungDoi? LopDangChon => dsLopHocPhan.FirstOrDefault(x => x.MaLopHocPhan == maLopHocPhanChon);
+
+    protected override void OnInitialized()
+    {
+        dsTrungDoi = HoSoRepo.LayDanhSachTrungDoi();
+        dsMonHoc = HocTapRepo.LayDanhSachMonHoc();
+        if (Phien.LaHocVien) locTrungDoi = Phien.MaTrungDoi;
+
+        lopMoi = new LopHocPhanTrungDoi
+        {
+            MaMonHoc = dsMonHoc.FirstOrDefault()?.MaMonHoc ?? "",
+            MaTrungDoi = dsTrungDoi.FirstOrDefault()?.MaTrungDoi ?? "",
+            NamHoc = CauHinh.NamHocHienTai,
+            HocKy = CauHinh.HocKyHienTai,
+            NgayThiCuoiHocPhan = DateTime.Today.AddDays(15)
+        };
+
+        KhiDoiTrungDoi();
+    }
+
+    private void KhiDoiTrungDoi()
+    {
+        var td = Phien.LaHocVien ? Phien.MaTrungDoi : locTrungDoi;
+        dsLopHocPhan = HocTapRepo.LayDanhSachLopHocPhan(td);
+        maLopHocPhanChon = dsLopHocPhan.FirstOrDefault()?.MaLopHocPhan ?? 0;
+        TaiBangDiem();
+    }
+
+    private void TaiBangDiem()
+    {
+        if (maLopHocPhanChon <= 0)
+        {
+            bangDiem = [];
+            return;
+        }
+        bangDiem = HocTapRepo.LayBangDiemTheoLopHocPhan(maLopHocPhanChon, Phien.LaHocVien ? Phien.MaHocVien : null);
+    }
+
+    private static void TinhThuTrenDong(DiemHocTap d)
+    {
+        d.DiemBP = TinhDiemService.TinhDiemBP(d.DiemKTTX, d.DiemTH, d.DiemGHP, d.CoDiemTH);
+        d.DiemHP = TinhDiemService.TinhDiemHP(d.DiemBP, d.DiemCP);
+    }
+
+    private void LuuMotDongDiem(DiemHocTap d)
+    {
+        TinhThuTrenDong(d);
+        var (ok, msg) = HocTapRepo.LuuDiemHocTap(Phien, d);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Điểm học tập", msg);
+        if (ok) TaiBangDiem();
+    }
+
+    private void LuuMonHocMoi()
+    {
+        bool themMoi = dsMonHoc.All(x => !string.Equals(x.MaMonHoc, monMoi.MaMonHoc, StringComparison.OrdinalIgnoreCase));
+        var (ok, msg) = HocTapRepo.LuuMonHoc(Phien, monMoi, themMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Môn học", msg);
+        if (ok)
+        {
+            dsMonHoc = HocTapRepo.LayDanhSachMonHoc();
+            monMoi = new MonHoc { SoTinChi = 3, CoDiemTH = true };
+        }
+    }
+
+    private void LuuLopHocPhanMoi()
+    {
+        var (ok, msg) = HocTapRepo.LuuLopHocPhan(Phien, lopMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Lịch thi lớp học phần", msg);
+        if (ok) KhiDoiTrungDoi();
+    }
+}

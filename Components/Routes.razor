@@ -1,0 +1,17 @@
+<CascadingAuthenticationState>
+    <Router AppAssembly="typeof(Program).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+            <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        </Found>
+        <NotFound>
+            <LayoutView Layout="typeof(Layout.MainLayout)">
+                <div class="panel-box crimson">
+                    <h2 class="panel-title">Không tìm thấy trang yêu cầu</h2>
+                    <p>Đường dẫn không tồn tại hoặc đã được chuyển sang phân hệ mới.</p>
+                    <a href="/">Quay về Bảng điều hành tổng quan</a>
+                </div>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>

@@ -1,0 +1,96 @@
+@inject TaiKhoanRepository TaiKhoanRepo
+@inject DialogService DialogSvc
+@inject NotificationService NotifSvc
+@inject IJSRuntime JS
+
+<div style="display:grid;gap:12px">
+    <div class="formula-banner" style="margin:0">
+        Tài khoản đang đăng nhập: <strong>@Phien.TenDangNhap</strong> (@CapQuyenHangSo.TenHienThi(Phien.CapQuyen))
+        <div>Cập nhật địa chỉ Gmail để sử dụng tính năng <strong>Quên mật khẩu qua OTP</strong>.</div>
+    </div>
+
+    <div class="field-col">
+        <label class="field-label">Gmail khôi phục mật khẩu *</label>
+        <RadzenTextBox @bind-Value="yeuCau.Email" Placeholder="tenban@gmail.com" Style="width:100%" />
+    </div>
+
+    <hr style="border:0;border-top:1px solid var(--border-line);margin:2px 0" />
+
+    <div class="field-col">
+        <label class="field-label">Mật khẩu hiện tại (chỉ điền nếu muốn đổi mật khẩu)</label>
+        <ONhapMatKhau Value="@(yeuCau.MatKhauHienTai ?? "")"
+                      ValueChanged="@(v => yeuCau.MatKhauHienTai = v)"
+                      Placeholder="Bỏ trống nếu chỉ cập nhật Gmail"
+                      Autocomplete="current-password"
+                      HienCanhBaoCapsLock="false" />
+    </div>
+
+    <div class="field-col">
+        <label class="field-label">Mật khẩu mới (nếu muốn đổi)</label>
+        <ONhapMatKhau Value="@(yeuCau.MatKhauMoi ?? "")"
+                      ValueChanged="@(v => yeuCau.MatKhauMoi = v)"
+                      Placeholder="Tối thiểu 6 ký tự"
+                      Autocomplete="new-password"
+                      HienCanhBaoCapsLock="true" />
+    </div>
+
+    <div class="field-col">
+        <label class="field-label">Xác nhận mật khẩu mới</label>
+        <ONhapMatKhau Value="@(yeuCau.XacNhanMatKhau ?? "")"
+                      ValueChanged="@(v => yeuCau.XacNhanMatKhau = v)"
+                      Placeholder="Nhập lại mật khẩu mới"
+                      Autocomplete="new-password"
+                      HienCanhBaoCapsLock="false" />
+    </div>
+
+    @if (!string.IsNullOrEmpty(loi))
+    {
+        <div class="auth-error" style="margin:0">@loi</div>
+    }
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+        <RadzenButton Text="Đóng" ButtonStyle="ButtonStyle.Light" Click="@(() => DialogSvc.Close(false))" />
+        <RadzenButton Text="Lưu thay đổi" Icon="save" ButtonStyle="ButtonStyle.Primary" Disabled="@dangLuu" Click="@LuuAsync" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+
+    private YeuCauCapNhatTaiKhoanCaNhan yeuCau = new();
+    private string? loi;
+    private bool dangLuu;
+
+    private sealed class KetQuaApiJs
+    {
+        public bool Ok { get; set; }
+        public string ThongBao { get; set; } = "";
+    }
+
+    protected override void OnInitialized()
+    {
+        yeuCau.Email = Phien.Email ?? TaiKhoanRepo.LayEmailTheoTenDangNhap(Phien.TenDangNhap) ?? "";
+    }
+
+    private async Task LuuAsync()
+    {
+        loi = null;
+        dangLuu = true;
+        try
+        {
+            var kq = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/tai-khoan-ca-nhan", yeuCau);
+            if (!kq.Ok)
+            {
+                loi = kq.ThongBao;
+                return;
+            }
+            Phien.Email = yeuCau.Email.Trim().ToLowerInvariant();
+            NotifSvc.Notify(NotificationSeverity.Success, "Tài khoản cá nhân", kq.ThongBao);
+            DialogSvc.Close(true);
+        }
+        finally
+        {
+            dangLuu = false;
+        }
+    }
+}

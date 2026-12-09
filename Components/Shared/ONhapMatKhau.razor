@@ -1,0 +1,63 @@
+@inject IJSRuntime JS
+
+<div class="pw-field-wrap">
+    <input id="@Id"
+           class="pw-input"
+           type="@(hienMatKhau ? "text" : "password")"
+           value="@Value"
+           placeholder="@Placeholder"
+           autocomplete="@Autocomplete"
+           @oninput="KhiNhapAsync"
+           @onkeydown="KhiNhanPhimAsync" />
+    <button type="button"
+            class="pw-toggle-btn"
+            aria-label="@(hienMatKhau ? "Ẩn mật khẩu" : "Hiện mật khẩu")"
+            title="@(hienMatKhau ? "Ẩn mật khẩu" : "Hiện mật khẩu")"
+            @onclick="@(() => hienMatKhau = !hienMatKhau)">
+        <RadzenIcon Icon="@(hienMatKhau ? "visibility_off" : "visibility")" Style="font-size:17px" />
+        <span>@(hienMatKhau ? "Ẩn" : "Hiện")</span>
+    </button>
+</div>
+
+@if (HienCanhBaoCapsLock)
+{
+    <div class="caps-indicator" aria-live="polite">
+        <RadzenIcon Icon="keyboard_capslock" Style="font-size:15px" />
+        <span class="caps-text">Caps Lock: nhấn phím để kiểm tra trạng thái</span>
+    </div>
+}
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Nhập mật khẩu";
+    [Parameter] public string Autocomplete { get; set; } = "current-password";
+    [Parameter] public string Id { get; set; } = $"pw-{Guid.NewGuid():N}";
+    [Parameter] public bool HienCanhBaoCapsLock { get; set; } = true;
+    [Parameter] public EventCallback OnEnter { get; set; }
+
+    private bool hienMatKhau;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (HienCanhBaoCapsLock && firstRender)
+        {
+            await JS.InvokeVoidAsync("candCaps.khoiTaoTheoDoi");
+        }
+    }
+
+    private async Task KhiNhapAsync(ChangeEventArgs e)
+    {
+        var moi = e.Value?.ToString() ?? "";
+        Value = moi;
+        await ValueChanged.InvokeAsync(moi);
+    }
+
+    private async Task KhiNhanPhimAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && OnEnter.HasDelegate)
+        {
+            await OnEnter.InvokeAsync();
+        }
+    }
+}

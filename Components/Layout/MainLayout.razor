@@ -1,0 +1,227 @@
+@inherits LayoutComponentBase
+@inject PhienNguoiDungService PhienService
+@inject TaiKhoanRepository TaiKhoanRepo
+@inject CauHinhService CauHinhSvc
+@inject QuanSoDieuHanhRepository QuanSoRepo
+@inject DialogService DialogSvc
+@inject NavigationManager Nav
+
+<RadzenComponents />
+
+@if (phien is not null)
+{
+    <div class="command-shell">
+        <aside class="command-sidebar">
+            <div class="brand-crest">
+                <div class="brand-ministry">@cauHinh.CoQuanChuQuan • @cauHinh.KyHieuTruong</div>
+                <div class="brand-academy-row">
+                    <div class="crest-emblem" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L14.9 8.26L21.8 9.27L16.8 14.14L17.98 21.02L12 17.77L6.02 21.02L7.2 14.14L2.2 9.27L9.1 8.26L12 2Z"
+                                  fill="#FFF3B0" stroke="#E09F3E" stroke-width="1.2" />
+                        </svg>
+                    </div>
+                    <div class="brand-school-name">@cauHinh.TenTruong</div>
+                </div>
+                <div class="brand-dept">@cauHinh.TenPhongQuanLy</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Chỉ huy & Hồ sơ</div>
+                <NavLink class="nav-link-item" href="" Match="NavLinkMatch.All">
+                    <RadzenIcon Icon="space_dashboard" />
+                    <span>Tổng quan điều hành</span>
+                </NavLink>
+                <NavLink class="nav-link-item" href="hoc-vien">
+                    <RadzenIcon Icon="badge" />
+                    <span>Hồ sơ Học viên</span>
+                </NavLink>
+                <NavLink class="nav-link-item" href="don-vi-can-bo">
+                    <RadzenIcon Icon="account_tree" />
+                    <span>Trung đội & Cán bộ PQLHV</span>
+                </NavLink>
+
+                <div class="nav-section-label">Đào tạo & Rèn luyện</div>
+                <NavLink class="nav-link-item" href="diem-hoc-tap">
+                    <RadzenIcon Icon="school" />
+                    <span>Điểm học tập</span>
+                </NavLink>
+                <NavLink class="nav-link-item" href="diem-ren-luyen">
+                    <RadzenIcon Icon="military_tech" />
+                    <span>Điểm rèn luyện</span>
+                </NavLink>
+                <NavLink class="nav-link-item" href="khen-thuong-ky-luat">
+                    <RadzenIcon Icon="workspace_premium" />
+                    <span>Khen thưởng & Kỷ luật</span>
+                </NavLink>
+
+                <div class="nav-section-label">Quân số & Trực ban</div>
+                <NavLink class="nav-link-item" href="nghi-tranh-thu">
+                    <RadzenIcon Icon="assignment_turned_in" />
+                    <span>Nghỉ tranh thủ trong ngày</span>
+                </NavLink>
+                <NavLink class="nav-link-item" href="truc-nghi">
+                    <RadzenIcon Icon="event_repeat" />
+                    <span>Trực - Nghỉ Lễ, Tết, Cuối tuần</span>
+                </NavLink>
+                <NavLink class="nav-link-item" href="diem-danh">
+                    <RadzenIcon Icon="fact_check" />
+                    <span>Điểm danh quân số</span>
+                </NavLink>
+
+                @if (phien.LaAdmin)
+                {
+                    <div class="nav-section-label">Quản trị hệ thống</div>
+                    <NavLink class="nav-link-item" href="danh-muc">
+                        <RadzenIcon Icon="tune" />
+                        <span>Danh mục & Cấu hình trường</span>
+                    </NavLink>
+                }
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-card-role">@CapQuyenHangSo.TenHienThi(phien.CapQuyen)</div>
+                <div class="user-card-name">@phien.HoVaTen</div>
+                <div class="user-card-unit">
+                    Tài khoản: <strong>@phien.TenDangNhap</strong>
+                    @if (!string.IsNullOrEmpty(phien.MaTrungDoi))
+                    {
+                        <span> • @phien.MaTrungDoi</span>
+                    }
+                    @if (!string.IsNullOrEmpty(phien.MaChucVuHocVien))
+                    {
+                        <span> (@phien.MaChucVuHocVien)</span>
+                    }
+                </div>
+                <button type="button" class="btn-logout" style="margin-top:8px;border-color:rgba(255,243,176,0.35)" @onclick="MoTaiKhoanCaNhanAsync">
+                    <RadzenIcon Icon="manage_accounts" Style="font-size:16px" />
+                    <span>Gmail &amp; Mật khẩu</span>
+                </button>
+                <a class="btn-logout" href="/api/auth/dang-xuat">
+                    <RadzenIcon Icon="logout" Style="font-size:16px" />
+                    <span>Đăng xuất phiên</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="command-main">
+            <header class="command-topbar">
+                <div>
+                    <div class="topbar-system-title">@cauHinh.TenHeThong</div>
+                    <div class="topbar-meta">@cauHinh.DiaChi</div>
+                </div>
+                <div class="topbar-actions">
+                    <span class="academic-pill">Năm học @cauHinh.NamHocHienTai • Học kỳ @cauHinh.HocKyHienTai</span>
+                    <button type="button" class="notif-trigger" @onclick="BatTatThongBao">
+                        <RadzenIcon Icon="notifications" Style="font-size:18px" />
+                        <span>Thông báo</span>
+                        @if (SoChuaDoc > 0)
+                        {
+                            <span class="notif-count">@SoChuaDoc</span>
+                        }
+                    </button>
+                </div>
+
+                @if (moThongBao)
+                {
+                    <div class="notif-drawer">
+                        <div class="panel-head" style="padding:10px 14px;margin:0;background:#FAF6EA">
+                            <strong style="color:var(--c-oxblood)">Tờ trình & Thông báo điều hành</strong>
+                            <RadzenButton Icon="close" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => moThongBao = false)" />
+                        </div>
+                        @if (thongBaos.Count == 0)
+                        {
+                            <div style="padding:16px;color:var(--ink-muted)">Chưa có thông báo mới.</div>
+                        }
+                        else
+                        {
+                            @foreach (var tb in thongBaos)
+                            {
+                                <div class="notif-item @(tb.DaDoc ? "" : "unread")" @onclick="() => MoChiTietThongBao(tb)">
+                                    <div style="display:flex;justify-content:space-between;gap:8px">
+                                        <strong style="color:var(--c-oxblood);font-size:13px">@tb.TieuDe</strong>
+                                        <span class="num" style="font-size:11px;color:var(--ink-muted)">@tb.ThoiGianTao.ToString("dd/MM HH:mm")</span>
+                                    </div>
+                                    <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:3px">@tb.NoiDung</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+            </header>
+
+            <main class="command-content">
+                <CascadingValue Value="phien">
+                    <CascadingValue Value="cauHinh">
+                        <CascadingValue Name="LamMoiCauHinh" Value="@((Action)TaiLaiCauHinhVaThongBao)">
+                            @Body
+                        </CascadingValue>
+                    </CascadingValue>
+                </CascadingValue>
+            </main>
+        </div>
+    </div>
+}
+
+@code {
+    private ThongTinPhienDangNhap? phien;
+    private CauHinhTruong cauHinh = new();
+    private List<ThongBaoHeThong> thongBaos = [];
+    private bool moThongBao;
+    private int SoChuaDoc => thongBaos.Count(x => !x.DaDoc);
+
+    protected override async Task OnInitializedAsync()
+    {
+        cauHinh = CauHinhSvc.DocCauHinh();
+        if (!TaiKhoanRepo.DaCoTaiKhoanAdmin())
+        {
+            Nav.NavigateTo("/dang-nhap", replace: true);
+            return;
+        }
+
+        phien = await PhienService.LayPhienHienTaiAsync();
+        if (phien is null)
+        {
+            Nav.NavigateTo("/dang-nhap", replace: true);
+            return;
+        }
+
+        thongBaos = QuanSoRepo.LayThongBaoChoPhien(phien);
+    }
+
+    private void TaiLaiCauHinhVaThongBao()
+    {
+        cauHinh = CauHinhSvc.DocCauHinh();
+        if (phien is not null)
+            thongBaos = QuanSoRepo.LayThongBaoChoPhien(phien);
+        StateHasChanged();
+    }
+
+    private void BatTatThongBao()
+    {
+        if (phien is not null)
+            thongBaos = QuanSoRepo.LayThongBaoChoPhien(phien);
+        moThongBao = !moThongBao;
+    }
+
+    private async Task MoTaiKhoanCaNhanAsync()
+    {
+        if (phien is null) return;
+        await DialogSvc.OpenAsync<HopThoaiTaiKhoanCaNhan>(
+            "Cập nhật Gmail & Đổi mật khẩu cá nhân",
+            new Dictionary<string, object> { ["Phien"] = phien },
+            new DialogOptions { Width = "480px" });
+    }
+
+    private void MoChiTietThongBao(ThongBaoHeThong tb)
+    {
+        if (!tb.DaDoc)
+        {
+            QuanSoRepo.DanhDauDaDocThongBao(tb.MaThongBao);
+            tb.DaDoc = true;
+        }
+        moThongBao = false;
+        if (!string.IsNullOrWhiteSpace(tb.DuongDan))
+            Nav.NavigateTo(tb.DuongDan);
+    }
+}

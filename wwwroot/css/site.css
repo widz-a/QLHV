@@ -1,0 +1,937 @@
+/* ==========================================================================
+   HỆ THỐNG QUẢN LÝ HỌC VIÊN CAND — DESIGN SYSTEM (CHỐNG AI-SLOP)
+   Bảng phối màu bắt buộc:
+   - Slate Petrol : #335C67
+   - Pale Cream   : #FFF3B0
+   - Ochre Gold   : #E09F3E
+   - CAND Crimson : #9E2A2B
+   - Deep Oxblood : #540B0E
+   ========================================================================== */
+
+:root {
+    --c-petrol: #335C67;
+    --c-petrol-dark: #224048;
+    --c-petrol-soft: #E9F0F2;
+    --c-cream: #FFF3B0;
+    --c-cream-soft: #FFFBE3;
+    --c-amber: #E09F3E;
+    --c-amber-dark: #B5791E;
+    --c-crimson: #9E2A2B;
+    --c-oxblood: #540B0E;
+    --c-oxblood-deep: #3B0709;
+
+    --bg-canvas: #F5F2EA;
+    --bg-panel: #FFFFFF;
+    --bg-subtle: #FAF8F2;
+    --border-line: #DDD5C5;
+    --border-strong: #C5BA9F;
+    --ink-primary: #1F1A17;
+    --ink-secondary: #574E46;
+    --ink-muted: #7B7167;
+
+    /* Đồng bộ biến Radzen Components */
+    --rz-primary: #9E2A2B;
+    --rz-primary-light: #B63B3C;
+    --rz-primary-lighter: #FAECEC;
+    --rz-primary-dark: #540B0E;
+    --rz-secondary: #335C67;
+    --rz-secondary-light: #447481;
+    --rz-secondary-lighter: #E9F0F2;
+    --rz-secondary-dark: #224048;
+    --rz-info: #335C67;
+    --rz-info-lighter: #E9F0F2;
+    --rz-warning: #E09F3E;
+    --rz-warning-lighter: #FFF3B0;
+    --rz-danger: #9E2A2B;
+    --rz-danger-lighter: #FBEAEA;
+    --rz-success: #335C67;
+    --rz-success-lighter: #E9F0F2;
+    --rz-border-radius: 4px;
+    --rz-input-border-radius: 4px;
+    --rz-grid-header-background-color: #F2EDE1;
+    --rz-grid-header-color: #3B0709;
+    --rz-font-family: "Be Vietnam Pro", "Segoe UI", Tahoma, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "Be Vietnam Pro", "Segoe UI", Tahoma, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.num, .rz-cell-data {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ==================== KHUNG BỐ CỤC CHỈ HUY (COMMAND SHELL) ==================== */
+
+.command-shell {
+    display: grid;
+    grid-template-columns: 268px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.command-sidebar {
+    background-color: var(--c-oxblood);
+    background-image: linear-gradient(180deg, #540B0E 0%, #3E080A 100%);
+    color: #F7F3E8;
+    border-right: 3px solid var(--c-amber);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.brand-crest {
+    padding: 18px 18px 16px;
+    border-bottom: 1px solid rgba(255, 243, 176, 0.22);
+    background: rgba(0, 0, 0, 0.16);
+}
+
+.brand-ministry {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-amber);
+    font-weight: 700;
+}
+
+.brand-academy-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: 6px;
+}
+
+.crest-emblem {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--c-amber);
+    background: var(--c-crimson);
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+}
+
+.brand-school-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.28;
+    color: var(--c-cream);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.brand-dept {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: rgba(255, 243, 176, 0.78);
+    padding-top: 6px;
+    border-top: 1px dashed rgba(224, 159, 62, 0.35);
+}
+
+.sidebar-nav {
+    padding: 12px 10px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nav-section-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--c-amber);
+    padding: 12px 10px 4px;
+}
+
+.nav-link-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    color: rgba(255, 250, 235, 0.86);
+    text-decoration: none;
+    border-radius: 4px;
+    border-left: 3px solid transparent;
+    font-weight: 500;
+    font-size: 13.5px;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.nav-link-item:hover {
+    background: rgba(255, 243, 176, 0.1);
+    color: var(--c-cream);
+}
+
+.nav-link-item.active {
+    background: rgba(158, 42, 43, 0.72);
+    color: var(--c-cream);
+    border-left-color: var(--c-cream);
+    font-weight: 700;
+}
+
+.nav-link-item .rzi {
+    font-size: 18px;
+    color: var(--c-amber);
+}
+
+.nav-link-item.active .rzi {
+    color: var(--c-cream);
+}
+
+.sidebar-footer {
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255, 243, 176, 0.2);
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 12px;
+}
+
+.user-card-role {
+    display: inline-block;
+    padding: 2px 7px;
+    background: var(--c-petrol);
+    color: var(--c-cream);
+    border: 1px solid rgba(255, 243, 176, 0.35);
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    margin-bottom: 5px;
+}
+
+.user-card-name {
+    font-weight: 700;
+    color: #FFFFFF;
+    font-size: 13.5px;
+}
+
+.user-card-unit {
+    color: rgba(255, 243, 176, 0.78);
+    font-size: 11.5px;
+    margin-top: 2px;
+}
+
+.btn-logout {
+    margin-top: 10px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: transparent;
+    color: var(--c-cream);
+    border: 1px solid rgba(224, 159, 62, 0.55);
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.btn-logout:hover {
+    background: var(--c-crimson);
+    border-color: var(--c-cream);
+}
+
+/* ==================== VÙNG NỘI DUNG CHÍNH & THANH TRÊN ==================== */
+
+.command-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.command-topbar {
+    background: var(--bg-panel);
+    border-bottom: 2px solid var(--border-line);
+    padding: 11px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.topbar-system-title {
+    font-weight: 700;
+    color: var(--c-oxblood);
+    font-size: 14.5px;
+    letter-spacing: 0.01em;
+}
+
+.topbar-meta {
+    font-size: 12px;
+    color: var(--ink-secondary);
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.academic-pill {
+    padding: 4px 10px;
+    background: var(--c-petrol-soft);
+    border: 1px solid rgba(51, 92, 103, 0.3);
+    color: var(--c-petrol-dark);
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.notif-trigger {
+    position: relative;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    color: var(--c-oxblood);
+    padding: 6px 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 12.5px;
+}
+
+.notif-trigger:hover {
+    border-color: var(--c-crimson);
+    background: var(--c-cream-soft);
+}
+
+.notif-count {
+    background: var(--c-crimson);
+    color: var(--c-cream);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 3px;
+}
+
+.notif-drawer {
+    position: absolute;
+    right: 24px;
+    top: 54px;
+    width: min(400px, 92vw);
+    background: var(--bg-panel);
+    border: 1px solid var(--c-oxblood);
+    border-top: 4px solid var(--c-crimson);
+    border-radius: 4px;
+    box-shadow: 0 12px 28px rgba(31, 26, 23, 0.18);
+    z-index: 60;
+    max-height: 440px;
+    overflow-y: auto;
+}
+
+.notif-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-line);
+    cursor: pointer;
+}
+
+.notif-item.unread {
+    background: var(--c-cream-soft);
+    border-left: 3px solid var(--c-amber);
+}
+
+.notif-item:hover {
+    background: #F4EFE2;
+}
+
+.command-content {
+    padding: 22px 26px 36px;
+    flex: 1;
+}
+
+/* ==================== PAGE HEADER & PANELS ==================== */
+
+.page-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--c-oxblood);
+}
+
+.page-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--c-petrol);
+}
+
+.page-title {
+    margin: 2px 0 0;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--c-oxblood);
+    letter-spacing: -0.01em;
+}
+
+.page-subtitle {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--ink-secondary);
+}
+
+.panel-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-line);
+    border-top: 3px solid var(--c-petrol);
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+}
+
+.panel-box.crimson {
+    border-top-color: var(--c-crimson);
+}
+
+.panel-box.amber {
+    border-top-color: var(--c-amber);
+}
+
+.panel-box.oxblood {
+    border-top-color: var(--c-oxblood);
+}
+
+.panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border-line);
+}
+
+.panel-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--c-oxblood);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ==================== THẺ CHỈ SỐ CHỈ HUY (KPI STRIP) ==================== */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.kpi-tile {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-line);
+    border-left: 4px solid var(--c-petrol);
+    border-radius: 4px;
+    padding: 13px 16px;
+}
+
+.kpi-tile.crimson { border-left-color: var(--c-crimson); }
+.kpi-tile.amber { border-left-color: var(--c-amber); }
+.kpi-tile.oxblood { border-left-color: var(--c-oxblood); }
+
+.kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-secondary);
+}
+
+.kpi-value {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--c-oxblood);
+    font-variant-numeric: tabular-nums;
+    margin-top: 3px;
+    line-height: 1.15;
+}
+
+.kpi-tile.petrol .kpi-value { color: var(--c-petrol); }
+.kpi-tile.crimson .kpi-value { color: var(--c-crimson); }
+
+.kpi-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+}
+
+/* ==================== HUY HIỆU TRẠNG THÁI (STATUS TAGS) ==================== */
+
+.tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+.tag-petrol {
+    background: var(--c-petrol-soft);
+    color: var(--c-petrol-dark);
+    border-color: rgba(51, 92, 103, 0.35);
+}
+
+.tag-amber {
+    background: var(--c-cream);
+    color: var(--c-oxblood);
+    border-color: var(--c-amber);
+}
+
+.tag-crimson {
+    background: #FBEAEA;
+    color: var(--c-crimson);
+    border-color: rgba(158, 42, 43, 0.35);
+}
+
+.tag-oxblood {
+    background: var(--c-oxblood);
+    color: var(--c-cream);
+    border-color: var(--c-oxblood);
+}
+
+.tag-neutral {
+    background: #EFECE4;
+    color: var(--ink-secondary);
+    border-color: var(--border-line);
+}
+
+.link-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: var(--c-cream);
+    color: var(--c-oxblood);
+    border: 1px solid var(--c-amber);
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.link-code:hover {
+    background: var(--c-amber);
+    color: #FFFFFF;
+}
+
+/* ==================== FORM & TOOLBAR GRIDS ==================== */
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    border-radius: 4px;
+    margin-bottom: 14px;
+}
+
+.field-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-oxblood);
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.col-span-2 { grid-column: span 2; }
+.col-span-3 { grid-column: span 3; }
+
+.formula-banner {
+    background: var(--c-cream-soft);
+    border: 1px solid var(--c-amber);
+    border-left: 4px solid var(--c-oxblood);
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 12.5px;
+    color: var(--c-oxblood);
+    margin-bottom: 14px;
+}
+
+/* Tinh chỉnh bảng Radzen DataGrid gọn, sắc nét */
+.rz-datatable, .rz-grid-table {
+    border-color: var(--border-line) !important;
+}
+
+.rz-grid-table thead th {
+    background-color: #EFE9DA !important;
+    color: var(--c-oxblood) !important;
+    font-weight: 800 !important;
+    text-transform: uppercase;
+    font-size: 11.5px !important;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--c-amber) !important;
+}
+
+/* ==================== TRANG ĐĂNG NHẬP & KHỞI TẠO ADMIN ==================== */
+
+.auth-backdrop {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background-color: var(--c-oxblood-deep);
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+    position: relative;
+}
+
+.auth-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(59, 7, 9, 0.88) 0%, rgba(84, 11, 14, 0.78) 52%, rgba(51, 92, 103, 0.82) 100%);
+}
+
+.auth-frame {
+    position: relative;
+    z-index: 2;
+    width: min(940px, 100%);
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    background: var(--bg-panel);
+    border: 2px solid var(--c-amber);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
+}
+
+.auth-heraldry {
+    background: linear-gradient(170deg, #540B0E 0%, #3A0709 68%, #263E46 100%);
+    color: var(--c-cream);
+    padding: 38px 34px;
+    border-right: 2px solid var(--c-amber);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.heraldry-badge {
+    width: 64px;
+    height: 64px;
+    background: var(--c-crimson);
+    border: 2px solid var(--c-amber);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 18px;
+}
+
+.heraldry-ministry {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    font-weight: 700;
+    color: var(--c-amber);
+    text-transform: uppercase;
+}
+
+.heraldry-school {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 8px 0 10px;
+    color: var(--c-cream);
+    text-transform: uppercase;
+}
+
+.heraldry-system {
+    font-size: 14px;
+    color: rgba(255, 243, 176, 0.88);
+    border-left: 3px solid var(--c-amber);
+    padding-left: 12px;
+}
+
+.heraldry-footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 243, 176, 0.22);
+    font-size: 12px;
+    color: rgba(255, 243, 176, 0.78);
+}
+
+.auth-form-pane {
+    padding: 38px 36px;
+    background: #FCFBF7;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.setup-ribbon {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--c-cream);
+    color: var(--c-oxblood);
+    border: 1px solid var(--c-amber);
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    align-self: flex-start;
+}
+
+.auth-heading {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--c-oxblood);
+}
+
+.auth-desc {
+    margin: 0 0 20px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+}
+
+.auth-error {
+    padding: 9px 12px;
+    background: #FBEAEA;
+    border-left: 4px solid var(--c-crimson);
+    color: var(--c-oxblood);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 3px;
+    margin-bottom: 12px;
+}
+
+.auth-success {
+    padding: 9px 12px;
+    background: var(--c-petrol-soft);
+    border-left: 4px solid var(--c-petrol);
+    color: var(--c-petrol-dark);
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 3px;
+    margin-bottom: 12px;
+}
+
+.pw-field-wrap {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #C5BA9F;
+    border-radius: 4px;
+    background: #FFFFFF;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pw-field-wrap:focus-within {
+    border-color: var(--c-crimson);
+    box-shadow: 0 0 0 2px rgba(158, 42, 43, 0.14);
+}
+
+.pw-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink-primary);
+    background: transparent;
+}
+
+.pw-toggle-btn {
+    border: 0;
+    border-left: 1px solid var(--border-line);
+    background: var(--bg-subtle);
+    color: var(--c-oxblood);
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pw-toggle-btn:hover {
+    background: var(--c-cream-soft);
+    color: var(--c-crimson);
+}
+
+.caps-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #EFECE4;
+    border: 1px solid var(--border-line);
+    color: var(--ink-secondary);
+    align-self: flex-start;
+}
+
+.caps-indicator.caps-on {
+    background: var(--c-cream);
+    border-color: var(--c-amber);
+    color: var(--c-oxblood);
+    font-weight: 700;
+}
+
+.caps-indicator.caps-off {
+    background: var(--c-petrol-soft);
+    border-color: rgba(51, 92, 103, 0.35);
+    color: var(--c-petrol-dark);
+}
+
+.auth-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.auth-link-btn {
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    color: var(--c-crimson);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.auth-link-btn:hover {
+    color: var(--c-oxblood);
+}
+
+.otp-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    font-size: 12px;
+    text-align: center;
+}
+
+.otp-steps li {
+    padding-top: 6px;
+    border-top: 3px solid var(--border-line);
+    color: var(--ink-muted);
+    font-weight: 600;
+}
+
+.otp-steps li.active {
+    border-top-color: var(--c-crimson);
+    color: var(--c-oxblood);
+    font-weight: 800;
+}
+
+.otp-steps li.done {
+    border-top-color: var(--c-petrol);
+    color: var(--c-petrol-dark);
+    font-weight: 700;
+}
+
+.pw-checklist {
+    list-style: none;
+    padding: 8px 10px;
+    margin: 2px 0 0;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-line);
+    border-radius: 4px;
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
+.pw-checklist li.ok {
+    color: var(--c-petrol-dark);
+    font-weight: 700;
+}
+
+@media (max-width: 920px) {
+    .command-shell {
+        grid-template-columns: 1fr;
+    }
+    .command-sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 3px solid var(--c-amber);
+    }
+    .auth-frame {
+        grid-template-columns: 1fr;
+    }
+    .auth-heraldry {
+        border-right: 0;
+        border-bottom: 2px solid var(--c-amber);
+        padding: 24px;
+    }
+    .form-grid-2, .form-grid-3 {
+        grid-template-columns: 1fr;
+    }
+    .col-span-2, .col-span-3 {
+        grid-column: span 1;
+    }
+}

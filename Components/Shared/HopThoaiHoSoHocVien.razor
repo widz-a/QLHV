@@ -1,0 +1,269 @@
+@inject HoSoDonViRepository HoSoRepo
+@inject DialogService DialogSvc
+@inject NotificationService NotifSvc
+
+<RadzenTabs RenderMode="TabRenderMode.Client">
+    <Tabs>
+        <RadzenTabsItem Text="1. Lý lịch Học viên & Đảng - Ngành" Icon="badge">
+            <div class="form-grid-3" style="margin-top:8px">
+                <div class="field-col">
+                    <label class="field-label">Mã học viên *</label>
+                    <RadzenTextBox @bind-Value="hoSo.MaHocVien" Disabled="@(!LaThemMoi || !Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Họ và tên *</label>
+                    <RadzenTextBox @bind-Value="hoSo.HoVaTen" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Ngày sinh *</label>
+                    <RadzenDatePicker @bind-Value="hoSo.NgaySinh" DateFormat="dd/MM/yyyy" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+
+                <div class="field-col">
+                    <label class="field-label">Giới tính *</label>
+                    <RadzenDropDown @bind-Value="hoSo.GioiTinh" Data="@dsGioiTinh" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Dân tộc *</label>
+                    <RadzenTextBox @bind-Value="hoSo.DanToc" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Số CCCD *</label>
+                    <RadzenTextBox @bind-Value="hoSo.SoCCCD" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+
+                <div class="field-col">
+                    <label class="field-label">Số điện thoại</label>
+                    <RadzenTextBox @bind-Value="hoSo.SoDienThoai" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Trung đội (Lớp) *</label>
+                    <RadzenDropDown @bind-Value="hoSo.MaTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                                    Change="@KhiDoiTrungDoi" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Tiểu đội biên chế * (cả BT, BP)</label>
+                    <RadzenDropDown @bind-Value="hoSo.MaTieuDoi" Data="@dsTieuDoiLoc" TextProperty="TenTieuDoi" ValueProperty="MaTieuDoi"
+                                    Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+
+                <div class="field-col">
+                    <label class="field-label">Chức vụ học viên</label>
+                    <RadzenDropDown @bind-Value="hoSo.MaChucVu" Data="@dsChucVu" TextProperty="TenChucVu" ValueProperty="MaChucVu"
+                                    AllowClear="true" Placeholder="Học viên (không giữ chức vụ)"
+                                    Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Đối tượng tuyển sinh *</label>
+                    <RadzenDropDown @bind-Value="hoSo.MaDoiTuongTuyenSinh" Data="@dsDoiTuong" TextProperty="TenDoiTuong" ValueProperty="MaDoiTuong"
+                                    Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Địa phương tuyển sinh *</label>
+                    <RadzenTextBox @bind-Value="hoSo.DiaPhuongTuyenSinh" Placeholder="VD: Công an tỉnh Nam Định"
+                                   Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+
+                <div class="field-col">
+                    <label class="field-label">Ngày vào Ngành *</label>
+                    <RadzenDatePicker @bind-Value="hoSo.NgayVaoNganh" DateFormat="dd/MM/yyyy" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Hệ số lương / phụ cấp *</label>
+                    <RadzenNumeric TValue="decimal" @bind-Value="hoSo.HeSoLuong" Step="0.05m" Format="0.00"
+                                   Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Ngày vào Đảng dự bị (Tùy chọn)</label>
+                    <RadzenDatePicker TValue="DateTime?" @bind-Value="hoSo.NgayVaoDangDuBi" DateFormat="dd/MM/yyyy" AllowClear="true"
+                                      Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+
+                <div class="field-col">
+                    <label class="field-label">Ngày vào Đảng chính thức (Tùy chọn)</label>
+                    <RadzenDatePicker TValue="DateTime?" @bind-Value="hoSo.NgayVaoDangChinhThuc" DateFormat="dd/MM/yyyy" AllowClear="true"
+                                      Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Quê quán *</label>
+                    <RadzenTextBox @bind-Value="hoSo.QueQuan" Disabled="@(!Phien.LaCanBoHoacAdmin)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Địa chỉ thường trú *</label>
+                    <RadzenTextBox @bind-Value="hoSo.DiaChiThuongTru" Style="width:100%" />
+                </div>
+            </div>
+        </RadzenTabsItem>
+
+        <RadzenTabsItem Text="@($"2. Thân nhân Gia đình ({hoSo.ThanhVienGiaDinh.Count})")" Icon="family_restroom">
+            <div style="margin-top:8px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <span style="font-size:13px;color:var(--ink-secondary)">
+                        Kê khai đầy đủ bố, mẹ, anh chị em ruột, vợ/chồng, con của học viên.
+                    </span>
+                    <RadzenButton Text="Thêm người thân" Icon="person_add" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Secondary"
+                                  Click="@ThemNguoiThan" />
+                </div>
+
+                @if (hoSo.ThanhVienGiaDinh.Count == 0)
+                {
+                    <div class="formula-banner">Chưa có thông tin thân nhân gia đình. Nhấn <strong>Thêm người thân</strong> để kê khai.</div>
+                }
+                else
+                {
+                    <div style="display:grid;gap:10px;max-height:340px;overflow-y:auto;padding-right:4px">
+                        @for (int idx = 0; idx < hoSo.ThanhVienGiaDinh.Count; idx++)
+                        {
+                            var tv = hoSo.ThanhVienGiaDinh[idx];
+                            <div style="padding:12px;border:1px solid var(--border-line);border-left:3px solid var(--c-petrol);border-radius:4px;background:var(--bg-subtle)">
+                                <div class="form-grid-3">
+                                    <div class="field-col">
+                                        <label class="field-label">Họ và tên thân nhân *</label>
+                                        <RadzenTextBox @bind-Value="tv.HoVaTen" Style="width:100%" />
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label">Mối quan hệ *</label>
+                                        <RadzenDropDown @bind-Value="tv.MaQuanHe" Data="@dsQuanHe" TextProperty="TenQuanHe" ValueProperty="MaQuanHe" Style="width:100%" />
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label">Năm sinh *</label>
+                                        <RadzenNumeric TValue="int" @bind-Value="tv.NamSinh" Min="1920" Max="2030" Style="width:100%" />
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label">Nghề nghiệp</label>
+                                        <RadzenTextBox @bind-Value="tv.NgheNghiep" Style="width:100%" />
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label">Đơn vị công tác / Nơi ở</label>
+                                        <RadzenTextBox @bind-Value="tv.DonViCongTac" Style="width:100%" />
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label">Chức vụ</label>
+                                        <div style="display:flex;gap:6px">
+                                            <RadzenTextBox @bind-Value="tv.ChucVu" Style="flex:1" />
+                                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                                          Click="@(() => hoSo.ThanhVienGiaDinh.Remove(tv))" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </RadzenTabsItem>
+
+        <RadzenTabsItem Text="3. Quân trang cấp phát" Icon="checkroom">
+            <div class="formula-banner" style="margin-top:8px">
+                Số đo quân trang phục vụ cấp phát trang phục Xuân - Hè, Thu - Đông, lễ phục và giày, mũ CAND theo định kỳ.
+            </div>
+            <div class="form-grid-3">
+                <div class="field-col">
+                    <label class="field-label">Cỡ quần áo cảnh phục *</label>
+                    <RadzenTextBox @bind-Value="hoSo.QuanTrang.CoQuanAo" Placeholder="VD: Số 3 (M), Số 4 (L), Số 5 (XL)" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Cỡ giày da / giày vải *</label>
+                    <RadzenTextBox @bind-Value="hoSo.QuanTrang.CoGiay" Placeholder="VD: 38, 39, 40, 41, 42" Style="width:100%" />
+                </div>
+                <div class="field-col">
+                    <label class="field-label">Cỡ mũ kê-pi / mũ mềm *</label>
+                    <RadzenTextBox @bind-Value="hoSo.QuanTrang.CoMu" Placeholder="VD: 55, 56, 57, 58" Style="width:100%" />
+                </div>
+            </div>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+
+@if (!string.IsNullOrEmpty(loi))
+{
+    <div class="auth-error" style="margin-top:12px">@loi</div>
+}
+
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-line)">
+    <RadzenButton Text="Đóng" ButtonStyle="ButtonStyle.Light" Click="@(() => DialogSvc.Close(false))" />
+    @if (DuocPhepLuu)
+    {
+        <RadzenButton Text="Lưu hồ sơ học viên" Icon="save" ButtonStyle="ButtonStyle.Primary" Click="@LuuHoSo" />
+    }
+</div>
+
+@code {
+    [Parameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [Parameter] public HocVien HoSoBanDau { get; set; } = new();
+    [Parameter] public bool LaThemMoi { get; set; }
+
+    private HocVien hoSo = new();
+    private string[] dsGioiTinh = ["Nam", "Nữ"];
+    private List<TrungDoi> dsTrungDoi = [];
+    private List<TieuDoi> dsTatCaTieuDoi = [];
+    private List<TieuDoi> dsTieuDoiLoc = [];
+    private List<DanhMucChucVu> dsChucVu = [];
+    private List<DanhMucQuanHeGiaDinh> dsQuanHe = [];
+    private List<DanhMucDoiTuongTuyenSinh> dsDoiTuong = [];
+    private string? loi;
+
+    private bool DuocPhepLuu =>
+        Phien.LaCanBoHoacAdmin ||
+        (Phien.LaHocVien && !LaThemMoi && string.Equals(Phien.MaHocVien, hoSo.MaHocVien, StringComparison.OrdinalIgnoreCase));
+
+    protected override void OnInitialized()
+    {
+        dsTrungDoi = HoSoRepo.LayDanhSachTrungDoi();
+        dsTatCaTieuDoi = HoSoRepo.LayDanhSachTieuDoi();
+        dsChucVu = HoSoRepo.LayDanhMucChucVu();
+        dsQuanHe = HoSoRepo.LayDanhMucQuanHe();
+        dsDoiTuong = HoSoRepo.LayDanhMucDoiTuongTuyenSinh();
+
+        if (LaThemMoi)
+        {
+            var tdMacDinh = dsTrungDoi.FirstOrDefault()?.MaTrungDoi ?? "";
+            hoSo = new HocVien
+            {
+                MaTrungDoi = tdMacDinh,
+                MaDoiTuongTuyenSinh = dsDoiTuong.FirstOrDefault()?.MaDoiTuong ?? "HSPT"
+            };
+            CapNhatTieuDoiTheoTrungDoi();
+        }
+        else
+        {
+            hoSo = HoSoRepo.LayChiTietHocVien(HoSoBanDau.MaHocVien) ?? HoSoBanDau;
+            CapNhatTieuDoiTheoTrungDoi();
+        }
+    }
+
+    private void KhiDoiTrungDoi()
+    {
+        CapNhatTieuDoiTheoTrungDoi();
+    }
+
+    private void CapNhatTieuDoiTheoTrungDoi()
+    {
+        dsTieuDoiLoc = dsTatCaTieuDoi.Where(x => x.MaTrungDoi == hoSo.MaTrungDoi).ToList();
+        if (dsTieuDoiLoc.All(x => x.MaTieuDoi != hoSo.MaTieuDoi))
+            hoSo.MaTieuDoi = dsTieuDoiLoc.FirstOrDefault()?.MaTieuDoi ?? "";
+    }
+
+    private void ThemNguoiThan()
+    {
+        hoSo.ThanhVienGiaDinh.Add(new GiaDinhHocVien
+        {
+            MaHocVien = hoSo.MaHocVien,
+            MaQuanHe = dsQuanHe.FirstOrDefault()?.MaQuanHe ?? "BO",
+            NamSinh = 1978
+        });
+    }
+
+    private void LuuHoSo()
+    {
+        loi = null;
+        var (ok, msg) = HoSoRepo.LuuHoSoHocVien(Phien, hoSo, LaThemMoi);
+        if (!ok)
+        {
+            loi = msg;
+            return;
+        }
+        NotifSvc.Notify(NotificationSeverity.Success, "Hồ sơ học viên", msg);
+        DialogSvc.Close(true);
+    }
+}

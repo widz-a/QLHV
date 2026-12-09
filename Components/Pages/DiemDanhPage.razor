@@ -1,0 +1,262 @@
+@page "/diem-danh"
+@inject QuanSoDieuHanhRepository QuanSoRepo
+@inject HoSoDonViRepository HoSoRepo
+@inject DialogService DialogSvc
+@inject NotificationService NotifSvc
+
+<PageTitle>Điểm danh quân số — @CauHinh.TenTruong</PageTitle>
+
+<div class="page-masthead">
+    <div>
+        <div class="page-kicker">Kiểm tra quân số hàng ngày theo giờ & đột xuất</div>
+        <h1 class="page-title">Điểm danh Quân số Học viên</h1>
+        <p class="page-subtitle">
+            Đối với đợt trực/nghỉ: chỉ điểm danh quân số đang trực. Đối với nghỉ tranh thủ đã duyệt: tự động điền "Nghỉ có phép" liên kết mã phiếu nghỉ tranh thủ.
+        </p>
+    </div>
+</div>
+
+@if (Phien.LaCanBoHoacAdmin || Phien.LaBT_BP)
+{
+    <section class="panel-box oxblood">
+        <div class="panel-head">
+            <h2 class="panel-title">
+                <RadzenIcon Icon="playlist_add_check_circle" />
+                <span>Mở Phiên Điểm danh Mới</span>
+            </h2>
+        </div>
+        <div class="form-grid-3">
+            <div class="field-col">
+                <label class="field-label">Trung đội điểm danh *</label>
+                <RadzenDropDown @bind-Value="phienMoi.MaTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                                Disabled="@Phien.LaHocVien" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Hình thức kiểm tra *</label>
+                <RadzenDropDown @bind-Value="phienMoi.LoaiDiemDanh" Data="@dsLoaiDiemDanh" TextProperty="Ten" ValueProperty="Ma" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Thời điểm điểm danh (Ngày & Giờ) *</label>
+                <RadzenDatePicker @bind-Value="phienMoi.ThoiGianDiemDanh" ShowTime="true" DateFormat="dd/MM/yyyy HH:mm" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Tên ca / Lần điểm danh *</label>
+                <RadzenTextBox @bind-Value="phienMoi.TenCaDiemDanh" Placeholder="VD: Điểm danh quân số sáng 06:30 / Đột xuất tối" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Áp dụng theo Đợt trực, nghỉ (nếu có)</label>
+                <RadzenDropDown TValue="int?" @bind-Value="phienMoi.MaDotTrucNghi" Data="@dsDot" TextProperty="TenDot" ValueProperty="MaDot"
+                                AllowClear="true" Placeholder="Tự động phát hiện theo giờ (hoặc Ngày thường)" Style="width:100%" />
+            </div>
+            <div class="field-col" style="justify-content:flex-end">
+                <RadzenButton Text="Khởi tạo danh sách điểm danh" Icon="bolt" ButtonStyle="ButtonStyle.Primary" Click="@TaoPhienMoi" />
+            </div>
+        </div>
+    </section>
+}
+
+<div class="form-grid-2">
+    <section class="panel-box">
+        <div class="panel-head">
+            <h2 class="panel-title">Nhật ký Phiên điểm danh</h2>
+        </div>
+
+        <RadzenDataGrid Data="@dsPhien" TItem="PhienDiemDanh" AllowPaging="true" PageSize="8" Density="Density.Compact"
+                        RowSelect="@ChonPhien">
+            <Columns>
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Thời điểm" Width="135px">
+                    <Template Context="p"><span class="num"><strong>@p.ThoiGianDiemDanh.ToString("dd/MM/yyyy HH:mm")</strong></span></Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Property="MaTrungDoi" Title="Đơn vị" Width="80px" />
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Ca & Chế độ">
+                    <Template Context="p">
+                        <div><strong>@p.TenCaDiemDanh</strong></div>
+                        @if (p.MaDotTrucNghi.HasValue)
+                        {
+                            <span class="tag-badge tag-amber">Chỉ điểm danh số trực: @p.TenDotTrucNghi</span>
+                        }
+                        else
+                        {
+                            <span class="tag-badge tag-neutral">@(p.LoaiDiemDanh == "DotXuat" ? "Điểm danh đột xuất" : "Theo giờ hàng ngày")</span>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Quân số" Width="130px">
+                    <Template Context="p">
+                        <div class="num"><strong>@p.SoCoMat</strong>/@p.TongDienDiemDanh có mặt</div>
+                        <div class="num" style="font-size:11px;color:var(--c-petrol)">Phép: @p.SoNghiCoPhep • Vắng: @p.SoVangKhongPhep</div>
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Xem" Width="68px">
+                    <Template Context="p">
+                        <RadzenButton Icon="visibility" Size="ButtonSize.ExtraSmall"
+                                      ButtonStyle="@(phienDangXem?.MaPhien == p.MaPhien ? ButtonStyle.Primary : ButtonStyle.Light)"
+                                      Click="@(() => ChonPhien(p))" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    </section>
+
+    <section class="panel-box crimson">
+        <div class="panel-head">
+            <h2 class="panel-title">
+                @if (phienDangXem is null)
+                {
+                    <span>Chi tiết Quân số Điểm danh</span>
+                }
+                else
+                {
+                    <span>Chi tiết: @phienDangXem.TenCaDiemDanh (@phienDangXem.MaTrungDoi — @phienDangXem.ThoiGianDiemDanh.ToString("HH:mm dd/MM"))</span>
+                }
+            </h2>
+        </div>
+
+        @if (phienDangXem is null)
+        {
+            <p style="color:var(--ink-muted)">Chọn một phiên điểm danh bên trái hoặc khởi tạo phiên mới để kiểm tra quân số.</p>
+        }
+        else
+        {
+            <RadzenDataGrid Data="@chiTietPhien" TItem="ChiTietDiemDanh" Density="Density.Compact">
+                <Columns>
+                    <RadzenDataGridColumn TItem="ChiTietDiemDanh" Title="Học viên" MinWidth="155px">
+                        <Template Context="c">
+                            <strong>@c.HoVaTen</strong>
+                            <div style="font-size:11.5px;color:var(--ink-muted)">@c.MaHocVien • @c.TenTieuDoi</div>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="ChiTietDiemDanh" Title="Trạng thái quân số" Width="165px">
+                        <Template Context="c">
+                            @if (Phien.LaCanBoHoacAdmin || Phien.LaBT_BP || (Phien.LaAT_AP && Phien.MaTieuDoi == c.MaTieuDoi))
+                            {
+                                <RadzenDropDown @bind-Value="c.TrangThai" Data="@dsTrangThaiCoMat" TextProperty="Ten" ValueProperty="Ma"
+                                                Change="@(_ => LuuMotDongDiemDanh(c))" Style="width:150px" />
+                            }
+                            else
+                            {
+                                <span>@TenTrangThai(c.TrangThai)</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="ChiTietDiemDanh" Title="Phiếu Nghỉ tranh thủ liên kết">
+                        <Template Context="c">
+                            @if (!string.IsNullOrEmpty(c.MaNghiTranhThu))
+                            {
+                                <button type="button" class="link-code" @onclick="() => XemPhieuNghiTranhThuAsync(c.MaNghiTranhThu!)">
+                                    <RadzenIcon Icon="link" Style="font-size:14px" />
+                                    <span>@c.MaNghiTranhThu</span>
+                                </button>
+                            }
+                            else if (Phien.LaCanBoHoacAdmin || Phien.LaBT_BP)
+                            {
+                                <RadzenTextBox @bind-Value="c.GhiChu" Placeholder="Ghi chú..." Change="@(_ => LuuMotDongDiemDanh(c))" Style="width:100%" />
+                            }
+                            else
+                            {
+                                <span>@c.GhiChu</span>
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        }
+    </section>
+</div>
+
+@code {
+    [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+
+    private sealed record MucChon(string Ma, string Ten);
+    private readonly List<MucChon> dsLoaiDiemDanh =
+    [
+        new("TheoGio", "Điểm danh hàng ngày theo giờ"),
+        new("DotXuat", "Điểm danh kiểm tra đột xuất")
+    ];
+    private readonly List<MucChon> dsTrangThaiCoMat =
+    [
+        new("CoMat", "Có mặt"),
+        new("NghiCoPhep", "Nghỉ có phép"),
+        new("VangKhongPhep", "Vắng không phép"),
+        new("CongTacBenhXa", "Đi công tác / Bệnh xá")
+    ];
+
+    private List<TrungDoi> dsTrungDoi = [];
+    private List<DotTrucNghi> dsDot = [];
+    private List<PhienDiemDanh> dsPhien = [];
+    private List<ChiTietDiemDanh> chiTietPhien = [];
+    private PhienDiemDanh? phienDangXem;
+    private PhienDiemDanh phienMoi = new() { ThoiGianDiemDanh = DateTime.Now };
+
+    protected override void OnInitialized()
+    {
+        dsTrungDoi = HoSoRepo.LayDanhSachTrungDoi();
+        dsDot = QuanSoRepo.LayDanhSachDotTrucNghi();
+        phienMoi.MaTrungDoi = Phien.MaTrungDoi ?? dsTrungDoi.FirstOrDefault()?.MaTrungDoi ?? "";
+        TaiDanhSachPhien();
+    }
+
+    private void TaiDanhSachPhien()
+    {
+        string? td = Phien.LaHocVien ? Phien.MaTrungDoi : null;
+        dsPhien = QuanSoRepo.LayDanhSachPhienDiemDanh(td);
+        if (phienDangXem is null && dsPhien.Count > 0)
+            ChonPhien(dsPhien[0]);
+        else if (phienDangXem is not null)
+        {
+            phienDangXem = dsPhien.FirstOrDefault(x => x.MaPhien == phienDangXem.MaPhien);
+            if (phienDangXem is not null)
+                chiTietPhien = QuanSoRepo.LayChiTietPhienDiemDanh(phienDangXem.MaPhien);
+        }
+    }
+
+    private void ChonPhien(PhienDiemDanh p)
+    {
+        phienDangXem = p;
+        chiTietPhien = QuanSoRepo.LayChiTietPhienDiemDanh(p.MaPhien);
+    }
+
+    private void TaoPhienMoi()
+    {
+        var (ok, msg, maMoi) = QuanSoRepo.TaoPhienDiemDanh(Phien, phienMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Điểm danh quân số", msg);
+        if (ok)
+        {
+            TaiDanhSachPhien();
+            var vuaTao = dsPhien.FirstOrDefault(x => x.MaPhien == maMoi);
+            if (vuaTao is not null) ChonPhien(vuaTao);
+        }
+    }
+
+    private void LuuMotDongDiemDanh(ChiTietDiemDanh c)
+    {
+        var (ok, msg) = QuanSoRepo.CapNhatChiTietDiemDanh(Phien, c);
+        if (!ok) NotifSvc.Notify(NotificationSeverity.Error, "Điểm danh", msg);
+        else TaiDanhSachPhien();
+    }
+
+    private string TenTrangThai(string ma) =>
+        dsTrangThaiCoMat.FirstOrDefault(x => x.Ma == ma)?.Ten ?? ma;
+
+    private async Task XemPhieuNghiTranhThuAsync(string maNTT)
+    {
+        var don = QuanSoRepo.LayNghiTranhThuTheoMa(maNTT);
+        if (don is null) return;
+
+        await DialogSvc.OpenAsync($"Phiếu Nghỉ tranh thủ đã duyệt — {don.MaNghiTranhThu}", ds =>
+            @<div style="display:grid;gap:8px;font-size:13.5px">
+                <div><strong>Học viên:</strong> @don.HoVaTen (@don.MaHocVien — @don.MaTrungDoi, @don.TenTieuDoi)</div>
+                <div><strong>Thời gian được giải quyết:</strong> @don.NgayNghi.ToString("dd/MM/yyyy") từ @don.TuGio.ToString(@"hh\:mm") đến @don.DenGio.ToString(@"hh\:mm")</div>
+                <div><strong>Lý do:</strong> @don.LyDo</div>
+                <div><strong>Địa điểm nghỉ:</strong> @don.DiaDiemNghi (SĐT: @don.SoDienThoaiLienHe)</div>
+                <div class="formula-banner" style="margin:6px 0 0">
+                    <div><strong>GVCN xét:</strong> @(don.NguoiGiaiQuyetGVCN ?? "—") — @don.YKienGVCN</div>
+                    <div><strong>Lãnh đạo PQLHV phê duyệt:</strong> @(don.NguoiGiaiQuyetPQLHV ?? "—") — @don.YKienPQLHV</div>
+                </div>
+                <div style="text-align:right;margin-top:8px">
+                    <RadzenButton Text="Đóng" ButtonStyle="ButtonStyle.Primary" Click="() => ds.Close()" />
+                </div>
+            </div>, new DialogOptions { Width = "520px" });
+    }
+}

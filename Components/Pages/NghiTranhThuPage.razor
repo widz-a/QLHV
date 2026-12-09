@@ -1,0 +1,246 @@
+@page "/nghi-tranh-thu"
+@inject QuanSoDieuHanhRepository QuanSoRepo
+@inject HoSoDonViRepository HoSoRepo
+@inject NotificationService NotifSvc
+
+<PageTitle>Nghỉ tranh thủ trong ngày — @CauHinh.TenTruong</PageTitle>
+
+<div class="page-masthead">
+    <div>
+        <div class="page-kicker">Quản lý quân số ra vào doanh trại • Phê duyệt 2 cấp</div>
+        <h1 class="page-title">Đăng ký & Giải quyết Nghỉ tranh thủ trong ngày</h1>
+        <p class="page-subtitle">
+            Học viên đăng ký → gửi thông báo trình GVCN giải quyết → trình Lãnh đạo PQLHV giải quyết (hoặc Lãnh đạo PQLHV duyệt trực tiếp). Tự động liên kết sang Điểm danh.
+        </p>
+    </div>
+    <RadzenButton Text="Đăng ký nghỉ tranh thủ" Icon="note_add" ButtonStyle="ButtonStyle.Primary" Click="@MoFormDangKy" />
+</div>
+
+@if (moDangKy)
+{
+    <section class="panel-box amber">
+        <div class="panel-head">
+            <h2 class="panel-title">Lập Tờ trình Xin nghỉ tranh thủ trong ngày</h2>
+        </div>
+        <div class="form-grid-3">
+            <div class="field-col">
+                <label class="field-label">Học viên đăng ký *</label>
+                @if (Phien.LaHocVien)
+                {
+                    <RadzenTextBox Value="@($"{Phien.HoVaTen} ({Phien.MaHocVien})")" Disabled="true" Style="width:100%" />
+                }
+                else
+                {
+                    <RadzenDropDown @bind-Value="donMoi.MaHocVien" Data="@dsHocVien" ValueProperty="MaHocVien" AllowFiltering="true" Style="width:100%">
+                        <Template Context="h">@h.HoVaTen (@h.MaHocVien - @h.MaTrungDoi)</Template>
+                    </RadzenDropDown>
+                }
+            </div>
+            <div class="field-col">
+                <label class="field-label">Ngày xin nghỉ *</label>
+                <RadzenDatePicker @bind-Value="donMoi.NgayNghi" DateFormat="dd/MM/yyyy" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Số điện thoại liên hệ *</label>
+                <RadzenTextBox @bind-Value="donMoi.SoDienThoaiLienHe" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Từ giờ *</label>
+                <RadzenDatePicker TValue="DateTime" Value="@(DateTime.Today.Add(donMoi.TuGio))" ShowTime="true" TimeOnly="true" DateFormat="HH:mm"
+                                  Change="@(d => { if (d.HasValue) donMoi.TuGio = d.Value.TimeOfDay; })" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Đến giờ (trong ngày) *</label>
+                <RadzenDatePicker TValue="DateTime" Value="@(DateTime.Today.Add(donMoi.DenGio))" ShowTime="true" TimeOnly="true" DateFormat="HH:mm"
+                                  Change="@(d => { if (d.HasValue) donMoi.DenGio = d.Value.TimeOfDay; })" Style="width:100%" />
+            </div>
+            <div class="field-col">
+                <label class="field-label">Địa điểm đến trong thời gian nghỉ *</label>
+                <RadzenTextBox @bind-Value="donMoi.DiaDiemNghi" Placeholder="Số nhà, đường, phường/xã, quận/huyện" Style="width:100%" />
+            </div>
+            <div class="field-col col-span-3">
+                <label class="field-label">Lý do xin nghỉ tranh thủ *</label>
+                <RadzenTextArea @bind-Value="donMoi.LyDo" Rows="2" Style="width:100%" />
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+            <RadzenButton Text="Hủy" ButtonStyle="ButtonStyle.Light" Click="@(() => moDangKy = false)" />
+            <RadzenButton Text="Gửi tờ trình lên GVCN" Icon="send" ButtonStyle="ButtonStyle.Primary" Click="@GuiDonDangKy" />
+        </div>
+    </section>
+}
+
+<section class="panel-box crimson">
+    <div class="filter-bar">
+        @if (!Phien.LaHocVien)
+        {
+            <div class="field-col" style="min-width:175px">
+                <label class="field-label">Trung đội</label>
+                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                                AllowClear="true" Placeholder="Tất cả trung đội" Change="@TaiDanhSach" Style="width:100%" />
+            </div>
+        }
+        <div class="field-col" style="min-width:210px">
+            <label class="field-label">Trạng thái giải quyết</label>
+            <RadzenDropDown @bind-Value="locTrangThai" Data="@dsTrangThai" TextProperty="Ten" ValueProperty="Ma"
+                            AllowClear="true" Placeholder="Tất cả trạng thái" Change="@TaiDanhSach" Style="width:100%" />
+        </div>
+        <div class="field-col" style="flex:1">
+            <label class="field-label">Ý kiến phê duyệt nhanh (dành cho GVCN / Lãnh đạo PQLHV)</label>
+            <RadzenTextBox @bind-Value="yKienGiaiQuyet" Placeholder="Nhập bút phê trước khi bấm Duyệt hoặc Từ chối..." Style="width:100%" />
+        </div>
+    </div>
+
+    <RadzenDataGrid Data="@danhSach" TItem="NghiTranhThu" AllowPaging="true" PageSize="10" Density="Density.Compact">
+        <Columns>
+            <RadzenDataGridColumn TItem="NghiTranhThu" Property="MaNghiTranhThu" Title="Mã phiếu" Width="145px" />
+            <RadzenDataGridColumn TItem="NghiTranhThu" Title="Học viên & Đơn vị" Width="180px">
+                <Template Context="n">
+                    <strong>@n.HoVaTen</strong>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">@n.MaHocVien • @n.MaTrungDoi (@n.TenTieuDoi)</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="NghiTranhThu" Title="Thời gian nghỉ" Width="145px">
+                <Template Context="n">
+                    <div class="num"><strong>@n.NgayNghi.ToString("dd/MM/yyyy")</strong></div>
+                    <div class="num" style="font-size:12px;color:var(--c-petrol)">@n.TuGio.ToString(@"hh\:mm") → @n.DenGio.ToString(@"hh\:mm")</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="NghiTranhThu" Title="Lý do & Nơi đến">
+                <Template Context="n">
+                    <div>@n.LyDo</div>
+                    <div style="font-size:11.5px;color:var(--ink-secondary)">Đ/c: @n.DiaDiemNghi • SĐT: @n.SoDienThoaiLienHe</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="NghiTranhThu" Title="Tiến độ giải quyết 2 cấp" Width="230px">
+                <Template Context="n">
+                    @switch (n.TrangThai)
+                    {
+                        case "DaDuyet":
+                            <span class="tag-badge tag-oxblood">Đã giải quyết nghỉ tranh thủ</span>
+                            break;
+                        case "ChoPQLHVDuyet":
+                            <span class="tag-badge tag-crimson">GVCN đã xét • Trình LĐ PQLHV</span>
+                            break;
+                        case "ChoGVCNDuyet":
+                            <span class="tag-badge tag-amber">Chờ GVCN giải quyết</span>
+                            break;
+                        default:
+                            <span class="tag-badge tag-neutral">Từ chối giải quyết</span>
+                            break;
+                    }
+                    @if (!string.IsNullOrEmpty(n.NguoiGiaiQuyetGVCN))
+                    {
+                        <div style="font-size:11px;color:var(--ink-muted);margin-top:3px">GVCN (@n.NguoiGiaiQuyetGVCN): @n.YKienGVCN</div>
+                    }
+                    @if (!string.IsNullOrEmpty(n.NguoiGiaiQuyetPQLHV))
+                    {
+                        <div style="font-size:11px;color:var(--c-oxblood);margin-top:2px">PQLHV (@n.NguoiGiaiQuyetPQLHV): @n.YKienPQLHV</div>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            @if (Phien.LaCanBoHoacAdmin)
+            {
+                <RadzenDataGridColumn TItem="NghiTranhThu" Title="Giải quyết" Width="170px">
+                    <Template Context="n">
+                        @if (CoTheDuyetDon(n))
+                        {
+                            <div style="display:flex;gap:6px">
+                                <RadzenButton Text="@(Phien.LaGVCN ? "Trình PQLHV" : "Phê duyệt")"
+                                              Icon="check" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
+                                              Click="@(() => GiaiQuyet(n.MaNghiTranhThu, true))" />
+                                <RadzenButton Text="Từ chối"
+                                              Icon="close" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger" Variant="Variant.Outlined"
+                                              Click="@(() => GiaiQuyet(n.MaNghiTranhThu, false))" />
+                            </div>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+            }
+        </Columns>
+    </RadzenDataGrid>
+</section>
+
+@code {
+    [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+    [CascadingParameter(Name = "LamMoiCauHinh")] public Action? LamMoiThongBao { get; set; }
+
+    private sealed record MucTT(string Ma, string Ten);
+    private readonly List<MucTT> dsTrangThai =
+    [
+        new("ChoGVCNDuyet", "Chờ GVCN giải quyết"),
+        new("ChoPQLHVDuyet", "Chờ Lãnh đạo PQLHV giải quyết"),
+        new("DaDuyet", "Đã được giải quyết nghỉ"),
+        new("TuChoi", "Không giải quyết")
+    ];
+
+    private List<NghiTranhThu> danhSach = [];
+    private List<TrungDoi> dsTrungDoi = [];
+    private List<HocVien> dsHocVien = [];
+    private string? locTrungDoi;
+    private string? locTrangThai;
+    private string yKienGiaiQuyet = "";
+    private bool moDangKy;
+    private NghiTranhThu donMoi = new();
+
+    protected override void OnInitialized()
+    {
+        dsTrungDoi = HoSoRepo.LayDanhSachTrungDoi();
+        dsHocVien = HoSoRepo.LayDanhSachHocVien();
+        TaiDanhSach();
+    }
+
+    private void TaiDanhSach()
+    {
+        string? td = Phien.LaHocVien ? Phien.MaTrungDoi : locTrungDoi;
+        string? hv = Phien.LaHocVien ? Phien.MaHocVien : null;
+        danhSach = QuanSoRepo.LayDanhSachNghiTranhThu(td, hv, locTrangThai);
+    }
+
+    private void MoFormDangKy()
+    {
+        var hvMacDinh = Phien.LaHocVien
+            ? dsHocVien.FirstOrDefault(x => x.MaHocVien == Phien.MaHocVien)
+            : dsHocVien.FirstOrDefault();
+
+        donMoi = new NghiTranhThu
+        {
+            MaHocVien = Phien.MaHocVien ?? hvMacDinh?.MaHocVien ?? "",
+            SoDienThoaiLienHe = hvMacDinh?.SoDienThoai ?? "",
+            NgayNghi = DateTime.Today
+        };
+        moDangKy = true;
+    }
+
+    private void GuiDonDangKy()
+    {
+        var (ok, msg) = QuanSoRepo.DangKyNghiTranhThu(Phien, donMoi);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Nghỉ tranh thủ", msg);
+        if (ok)
+        {
+            moDangKy = false;
+            TaiDanhSach();
+            LamMoiThongBao?.Invoke();
+        }
+    }
+
+    private bool CoTheDuyetDon(NghiTranhThu n)
+    {
+        if (Phien.LaGVCN) return n.TrangThai == "ChoGVCNDuyet";
+        if (Phien.LaLanhDaoPQLHV || Phien.LaAdmin) return n.TrangThai is "ChoGVCNDuyet" or "ChoPQLHVDuyet";
+        return false;
+    }
+
+    private void GiaiQuyet(string maDon, bool dongY)
+    {
+        var (ok, msg) = QuanSoRepo.GiaiQuyetNghiTranhThu(Phien, maDon, dongY, yKienGiaiQuyet);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Giải quyết đơn", msg);
+        if (ok)
+        {
+            yKienGiaiQuyet = "";
+            TaiDanhSach();
+            LamMoiThongBao?.Invoke();
+        }
+    }
+}

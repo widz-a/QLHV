@@ -1,0 +1,242 @@
+@page "/hoc-vien"
+@page "/Students"
+@inject HoSoDonViRepository HoSoRepo
+@inject TaiKhoanRepository TaiKhoanRepo
+@inject DialogService DialogSvc
+@inject NotificationService NotifSvc
+
+<PageTitle>Hồ sơ Học viên — @CauHinh.TenTruong</PageTitle>
+
+<div class="page-masthead">
+    <div>
+        <div class="page-kicker">Quản lý hồ sơ lý lịch • Gia đình • Quân trang • Tài khoản</div>
+        <h1 class="page-title">Danh sách & Hồ sơ Học viên</h1>
+        <p class="page-subtitle">
+            Cán bộ trung đội (BT, BP) vẫn thuộc biên chế tiểu đội. Cấp trên cấp tài khoản hoặc đổi mật khẩu trực tiếp trên từng dòng học viên.
+        </p>
+    </div>
+    @if (Phien.LaCanBoHoacAdmin)
+    {
+        <RadzenButton Text="Thêm hồ sơ học viên" Icon="person_add" ButtonStyle="ButtonStyle.Primary" Click="@MoThemHocVienAsync" />
+    }
+</div>
+
+<div class="panel-box oxblood">
+    <div class="filter-bar">
+        @if (!Phien.LaHocVien)
+        {
+            <div class="field-col" style="min-width:190px">
+                <label class="field-label">Trung đội</label>
+                <RadzenDropDown @bind-Value="locTrungDoi" Data="@dsTrungDoi" TextProperty="TenTrungDoi" ValueProperty="MaTrungDoi"
+                                AllowClear="true" Placeholder="Tất cả trung đội" Change="@TaiDuLieu" Style="width:100%" />
+            </div>
+        }
+        <div class="field-col" style="min-width:170px">
+            <label class="field-label">Tiểu đội</label>
+            <RadzenDropDown @bind-Value="locTieuDoi" Data="@DsTieuDoiHienThi" TextProperty="TenTieuDoi" ValueProperty="MaTieuDoi"
+                            AllowClear="true" Placeholder="Tất cả tiểu đội" Change="@TaiDuLieu" Style="width:100%" />
+        </div>
+        <div class="field-col" style="flex:1;min-width:220px">
+            <label class="field-label">Tìm theo Mã học viên, Họ tên hoặc CCCD</label>
+            <RadzenTextBox @bind-Value="tuKhoa" Placeholder="Nhập từ khóa tra cứu..." Change="@TaiDuLieu" Style="width:100%" />
+        </div>
+        <RadzenButton Text="Tra cứu" Icon="search" ButtonStyle="ButtonStyle.Secondary" Click="@TaiDuLieu" />
+    </div>
+
+    <RadzenDataGrid Data="@dsHocVien" TItem="HocVien" AllowPaging="true" PageSize="12" AllowSorting="true" Density="Density.Compact">
+        <Columns>
+            <RadzenDataGridColumn TItem="HocVien" Property="MaHocVien" Title="Mã HV" Width="105px" />
+            <RadzenDataGridColumn TItem="HocVien" Title="Họ và tên" MinWidth="175px">
+                <Template Context="hv">
+                    <strong>@hv.HoVaTen</strong>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">@hv.GioiTinh • @hv.NgaySinh.ToString("dd/MM/yyyy") • @hv.DanToc</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="HocVien" Title="Đơn vị biên chế" Width="155px">
+                <Template Context="hv">
+                    <div><strong>@hv.MaTrungDoi</strong> (@hv.TenKhoaHoc)</div>
+                    <div style="font-size:12px;color:var(--c-petrol)">@hv.TenTieuDoi</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="HocVien" Title="Chức vụ" Width="115px">
+                <Template Context="hv">
+                    @if (!string.IsNullOrEmpty(hv.MaChucVu))
+                    {
+                        <span class="tag-badge tag-amber" title="@hv.TenChucVu">@hv.MaChucVu</span>
+                    }
+                    else
+                    {
+                        <span class="tag-badge tag-neutral">Học viên</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="HocVien" Title="Tuyển sinh & Ngành" Width="195px">
+                <Template Context="hv">
+                    <div style="font-size:12.5px"><strong>@hv.TenDoiTuongTuyenSinh</strong></div>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">@hv.DiaPhuongTuyenSinh • HSL @hv.HeSoLuong.ToString("0.00")</div>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="HocVien" Title="Quân trang" Width="135px">
+                <Template Context="hv">
+                    <span class="num" style="font-size:12px">@hv.QuanTrang.CoQuanAo | G:@hv.QuanTrang.CoGiay | M:@hv.QuanTrang.CoMu</span>
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="HocVien" Title="Tài khoản" Width="125px">
+                <Template Context="hv">
+                    @if (string.IsNullOrEmpty(hv.TenDangNhap))
+                    {
+                        <span class="tag-badge tag-neutral">Chưa cấp TK</span>
+                    }
+                    else
+                    {
+                        <span class="tag-badge tag-petrol">@hv.TenDangNhap</span>
+                        @if (!string.IsNullOrEmpty(hv.EmailTaiKhoan))
+                        {
+                            <div style="font-size:11px;color:var(--ink-muted);margin-top:2px;word-break:break-all">@hv.EmailTaiKhoan</div>
+                        }
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="HocVien" Title="Thao tác hồ sơ & Tài khoản" Width="285px" Sortable="false">
+                <Template Context="hv">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <RadzenButton Text="@(Phien.LaCanBoHoacAdmin || Phien.MaHocVien == hv.MaHocVien ? "Chỉnh sửa" : "Xem hồ sơ")"
+                                      Icon="edit_note"
+                                      Size="ButtonSize.ExtraSmall"
+                                      ButtonStyle="ButtonStyle.Secondary"
+                                      Click="@(() => MoChinhSuaHocVienAsync(hv))" />
+
+                        @if (DuocQuanLyTaiKhoanHocVien)
+                        {
+                            @if (string.IsNullOrEmpty(hv.TenDangNhap))
+                            {
+                                <RadzenButton Text="Tạo tài khoản"
+                                              Icon="person_add"
+                                              Size="ButtonSize.ExtraSmall"
+                                              ButtonStyle="ButtonStyle.Primary"
+                                              Click="@(() => MoCapTaiKhoanAsync(hv, laDoiMatKhau: false))" />
+                            }
+                            else
+                            {
+                                <RadzenButton Text="Đổi mật khẩu"
+                                              Icon="key"
+                                              Size="ButtonSize.ExtraSmall"
+                                              ButtonStyle="ButtonStyle.Warning"
+                                              Click="@(() => MoCapTaiKhoanAsync(hv, laDoiMatKhau: true))" />
+                            }
+                        }
+
+                        @if (Phien.LaAdmin || Phien.LaLanhDaoPQLHV)
+                        {
+                            <RadzenButton Icon="delete_outline"
+                                          Size="ButtonSize.ExtraSmall"
+                                          ButtonStyle="ButtonStyle.Danger"
+                                          Variant="Variant.Outlined"
+                                          Click="@(() => XacNhanXoaAsync(hv))" />
+                        }
+                    </div>
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+</div>
+
+@code {
+    [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
+    [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+
+    private List<HocVien> dsHocVien = [];
+    private List<TrungDoi> dsTrungDoi = [];
+    private List<TieuDoi> dsTieuDoi = [];
+    private string? locTrungDoi;
+    private string? locTieuDoi;
+    private string? tuKhoa;
+
+    private bool DuocQuanLyTaiKhoanHocVien =>
+        TaiKhoanRepo.DuocQuyenQuanLyTaiKhoan(Phien, "HocVien");
+
+    private IEnumerable<TieuDoi> DsTieuDoiHienThi =>
+        string.IsNullOrEmpty(locTrungDoi) ? dsTieuDoi : dsTieuDoi.Where(x => x.MaTrungDoi == locTrungDoi);
+
+    protected override void OnInitialized()
+    {
+        dsTrungDoi = HoSoRepo.LayDanhSachTrungDoi();
+        dsTieuDoi = HoSoRepo.LayDanhSachTieuDoi();
+        if (Phien.LaHocVien)
+            locTrungDoi = Phien.MaTrungDoi;
+        TaiDuLieu();
+    }
+
+    private void TaiDuLieu()
+    {
+        var td = Phien.LaHocVien ? Phien.MaTrungDoi : locTrungDoi;
+        dsHocVien = HoSoRepo.LayDanhSachHocVien(td, locTieuDoi, tuKhoa);
+    }
+
+    private async Task MoThemHocVienAsync()
+    {
+        var daLuu = await DialogSvc.OpenAsync<HopThoaiHoSoHocVien>(
+            "Thêm mới Hồ sơ Học viên CAND",
+            new Dictionary<string, object>
+            {
+                ["Phien"] = Phien,
+                ["LaThemMoi"] = true
+            },
+            new DialogOptions { Width = "920px", Resizable = true, Draggable = true });
+
+        if (daLuu is true) TaiDuLieu();
+    }
+
+    private async Task MoChinhSuaHocVienAsync(HocVien hv)
+    {
+        var daLuu = await DialogSvc.OpenAsync<HopThoaiHoSoHocVien>(
+            $"Hồ sơ Học viên: {hv.HoVaTen} ({hv.MaHocVien})",
+            new Dictionary<string, object>
+            {
+                ["Phien"] = Phien,
+                ["HoSoBanDau"] = hv,
+                ["LaThemMoi"] = false
+            },
+            new DialogOptions { Width = "920px", Resizable = true, Draggable = true });
+
+        if (daLuu is true) TaiDuLieu();
+    }
+
+    private async Task MoCapTaiKhoanAsync(HocVien hv, bool laDoiMatKhau)
+    {
+        var tieuDe = laDoiMatKhau
+            ? $"Đổi mật khẩu tài khoản Học viên — {hv.HoVaTen}"
+            : $"Tạo tài khoản cho Học viên — {hv.HoVaTen}";
+
+        var daLuu = await DialogSvc.OpenAsync<HopThoaiTaiKhoan>(
+            tieuDe,
+            new Dictionary<string, object>
+            {
+                ["PhienNguoiTao"] = Phien,
+                ["LoaiDoiTuong"] = "HocVien",
+                ["MaDoiTuong"] = hv.MaHocVien,
+                ["TenHienThi"] = hv.HoVaTen,
+                ["TenDangNhapHienTai"] = hv.TenDangNhap ?? hv.MaHocVien.ToLowerInvariant(),
+                ["EmailHienTai"] = hv.EmailTaiKhoan ?? "",
+                ["LaDoiMatKhau"] = laDoiMatKhau
+            },
+            new DialogOptions { Width = "460px" });
+
+        if (daLuu is true) TaiDuLieu();
+    }
+
+    private async Task XacNhanXoaAsync(HocVien hv)
+    {
+        var dongY = await DialogSvc.Confirm(
+            $"Xác nhận xóa toàn bộ hồ sơ và dữ liệu liên quan của học viên {hv.HoVaTen} ({hv.MaHocVien})?",
+            "Xóa hồ sơ học viên",
+            new ConfirmOptions { OkButtonText = "Xóa hồ sơ", CancelButtonText = "Hủy" });
+
+        if (dongY == true)
+        {
+            var (ok, msg) = HoSoRepo.XoaHocVien(Phien, hv.MaHocVien);
+            NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Hồ sơ", msg);
+            if (ok) TaiDuLieu();
+        }
+    }
+}
