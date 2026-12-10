@@ -10,7 +10,7 @@
 ## Chỉnh sửa code
 Trước khi làm gì phải tạo branch mới: Chọn `git/New Branch`. Sau đó điền tên bất kỳ (VD: duyle)
 
-![meomeo](image.png)
+![meomeo](.github/images/image.png)
 
 ### Lấy dữ liệu mới nhất từ GitHub
 Trước khi chỉnh sửa code, **nên** lấy dữ liệu mới nhất để sau này không bị xung đột khi merge vào `master` (code chính)
