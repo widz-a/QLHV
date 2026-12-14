@@ -43,8 +43,6 @@ window.candCaps = (function () {
             } else if (trangThaiCuoi === false) {
                 el.classList.add('caps-off');
                 if (textEl) textEl.textContent = 'Caps Lock đang tắt';
-            } else {
-                if (textEl) textEL.innterHTML = ""
             }
         });
     }
