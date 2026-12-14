@@ -7,5 +7,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.0.2" />
     <PackageReference Include="Radzen.Blazor" Version="5.6.8" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <EmbeddedResource Include="Migrations/001_HoSoCaNhan.sql" LogicalName="SchoolDashboard.ProfileMigration" />
   </ItemGroup>
 </Project>

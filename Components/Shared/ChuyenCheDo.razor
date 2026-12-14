@@ -1,0 +1,16 @@
+<div class="theme-switch @(MoTa ? "theme-switch-detail" : null)" role="group" aria-label="Chế độ giao diện">
+    <button type="button" data-ui-theme="day" aria-pressed="true">
+        <RadzenIcon Icon="light_mode" />
+        @if (MoTa) { <span>Ban ngày<small>Nền sáng</small></span> }
+        else { <span>Ngày</span> }
+    </button>
+    <button type="button" data-ui-theme="night" aria-pressed="false" title="Ban đêm / Ca trực">
+        <RadzenIcon Icon="dark_mode" />
+        @if (MoTa) { <span>Ca trực đêm<small>Nền xanh đậm</small></span> }
+        else { <span>Đêm</span> }
+    </button>
+</div>
+
+@code {
+    [Parameter] public bool MoTa { get; set; }
+}

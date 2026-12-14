@@ -51,6 +51,7 @@
             }
 
             <RadzenDataGrid Data="@bangDiem" TItem="DiemHocTap" Density="Density.Compact">
+                <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                 <Columns>
                     <RadzenDataGridColumn TItem="DiemHocTap" Property="MaHocVien" Title="Mã HV" Width="105px" />
                     <RadzenDataGridColumn TItem="DiemHocTap" Property="HoVaTen" Title="Họ và tên" MinWidth="175px" />
@@ -187,6 +188,7 @@
                         </div>
 
                         <RadzenDataGrid Data="@dsMonHoc" TItem="MonHoc" Density="Density.Compact">
+                            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                             <Columns>
                                 <RadzenDataGridColumn TItem="MonHoc" Property="MaMonHoc" Title="Mã môn" Width="85px" />
                                 <RadzenDataGridColumn TItem="MonHoc" Property="TenMonHoc" Title="Tên môn học" />
@@ -233,6 +235,7 @@
                         </div>
 
                         <RadzenDataGrid Data="@dsLopHocPhan" TItem="LopHocPhanTrungDoi" AllowPaging="true" PageSize="6" Density="Density.Compact">
+                            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                             <Columns>
                                 <RadzenDataGridColumn TItem="LopHocPhanTrungDoi" Property="MaTrungDoi" Title="Lớp" Width="80px" />
                                 <RadzenDataGridColumn TItem="LopHocPhanTrungDoi" Property="TenMonHoc" Title="Môn học" />

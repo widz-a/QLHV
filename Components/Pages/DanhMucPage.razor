@@ -78,17 +78,18 @@ else
                 </div>
 
                 <RadzenDataGrid Data="@dsChucVu" TItem="DanhMucChucVu" Density="Density.Compact">
+                    <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                     <Columns>
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="ThuTu" Title="TT" Width="65px" />
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="MaChucVu" Title="Ký hiệu" Width="110px" />
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="TenChucVu" Title="Tên chức vụ học viên" />
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="NhomChucVu" Title="Phân nhóm" Width="190px" />
-                        <RadzenDataGridColumn TItem="DanhMucChucVu" Title="Thao tác" Width="110px">
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Title="Thao tác" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="110px">
                             <Template Context="c">
                                 <div style="display:flex;gap:5px">
-                                    <RadzenButton Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                                    <RadzenButton Icon="edit" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                                   Click="@(() => cvMoi = new DanhMucChucVu { MaChucVu = c.MaChucVu, TenChucVu = c.TenChucVu, NhomChucVu = c.NhomChucVu, ThuTu = c.ThuTu })" />
-                                    <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                    <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                                   Click="@(() => XoaChucVu(c.MaChucVu))" />
                                 </div>
                             </Template>
@@ -107,12 +108,13 @@ else
                             <RadzenButton Text="Lưu" Icon="save" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@LuuQuanHe" />
                         </div>
                         <RadzenDataGrid Data="@dsQuanHe" TItem="DanhMucQuanHeGiaDinh" Density="Density.Compact">
+                            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                             <Columns>
                                 <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Property="MaQuanHe" Title="Mã" Width="90px" />
                                 <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Property="TenQuanHe" Title="Mối quan hệ" />
-                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Title="Xóa" Width="70px">
+                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Title="Xóa" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="70px">
                                     <Template Context="q">
-                                        <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                        <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                                       Click="@(() => XoaQuanHe(q.MaQuanHe))" />
                                     </Template>
                                 </RadzenDataGridColumn>
@@ -128,12 +130,13 @@ else
                             <RadzenButton Text="Lưu" Icon="save" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary" Click="@LuuDoiTuong" />
                         </div>
                         <RadzenDataGrid Data="@dsDoiTuong" TItem="DanhMucDoiTuongTuyenSinh" Density="Density.Compact">
+                            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                             <Columns>
                                 <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Property="MaDoiTuong" Title="Mã" Width="90px" />
                                 <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Property="TenDoiTuong" Title="Tên đối tượng" />
-                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Title="Xóa" Width="70px">
+                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Title="Xóa" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="70px">
                                     <Template Context="d">
-                                        <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                        <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                                       Click="@(() => XoaDoiTuong(d.MaDoiTuong))" />
                                     </Template>
                                 </RadzenDataGridColumn>

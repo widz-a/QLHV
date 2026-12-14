@@ -17,7 +17,7 @@
     </div>
     @if (Phien.LaCanBoHoacAdmin)
     {
-        <RadzenButton Text="Thêm hồ sơ học viên" Icon="person_add" ButtonStyle="ButtonStyle.Primary" Click="@MoThemHocVienAsync" />
+        <RadzenButton id="tao-ho-so" Text="Thêm hồ sơ học viên" Icon="person_add" ButtonStyle="ButtonStyle.Primary" Click="@MoThemHocVienAsync" />
     }
 </div>
 
@@ -43,7 +43,8 @@
         <RadzenButton Text="Tra cứu" Icon="search" ButtonStyle="ButtonStyle.Secondary" Click="@TaiDuLieu" />
     </div>
 
-    <RadzenDataGrid Data="@dsHocVien" TItem="HocVien" AllowPaging="true" PageSize="12" AllowSorting="true" Density="Density.Compact">
+    <RadzenDataGrid class="data-grid student-grid" Data="@dsHocVien" TItem="HocVien" AllowPaging="true" PageSize="12" AllowSorting="true" Density="Density.Compact">
+        <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
         <Columns>
             <RadzenDataGridColumn TItem="HocVien" Property="MaHocVien" Title="Mã HV" Width="105px" />
             <RadzenDataGridColumn TItem="HocVien" Title="Họ và tên" MinWidth="175px">
@@ -97,7 +98,7 @@
                     }
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="HocVien" Title="Thao tác hồ sơ & Tài khoản" Width="285px" Sortable="false">
+            <RadzenDataGridColumn TItem="HocVien" Title="Thao tác hồ sơ & Tài khoản" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="285px" Sortable="false">
                 <Template Context="hv">
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                         <RadzenButton Text="@(Phien.LaCanBoHoacAdmin || Phien.MaHocVien == hv.MaHocVien ? "Chỉnh sửa" : "Xem hồ sơ")"
@@ -128,7 +129,7 @@
 
                         @if (Phien.LaAdmin || Phien.LaLanhDaoPQLHV)
                         {
-                            <RadzenButton Icon="delete_outline"
+                            <RadzenButton Icon="delete_outline" aria-label="Xóa mục"
                                           Size="ButtonSize.ExtraSmall"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Variant="Variant.Outlined"
