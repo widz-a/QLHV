@@ -39,12 +39,12 @@ window.candCaps = (function () {
             el.classList.remove('caps-on', 'caps-off');
             if (trangThaiCuoi === true) {
                 el.classList.add('caps-on');
-                if (textEl) textEl.textContent = 'Caps Lock đang BẬT — lưu ý phân biệt chữ hoa/thường';
+                if (textEl) textEl.textContent = 'Caps Lock đang bật';
             } else if (trangThaiCuoi === false) {
                 el.classList.add('caps-off');
                 if (textEl) textEl.textContent = 'Caps Lock đang tắt';
             } else {
-                if (textEl) textEl.textContent = 'Caps Lock: nhấn phím để kiểm tra trạng thái';
+                if (textEl) textEL.innterHTML = ""
             }
         });
     }

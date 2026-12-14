@@ -13,22 +13,17 @@
 
 <div class="auth-backdrop" style="background-image:url('@cauHinh.AnhNenDangNhap')">
     <div class="auth-frame">
-        <section class="auth-heraldry">
-            <div>
-                <img src="@cauHinh.LogoTruong" width="60" height="60" />
-                <h1 class="heraldry-school">@cauHinh.TenTruong</h1>
-                <div class="heraldry-system">@cauHinh.TenHeThong</div>
-            </div>
-
-            <div class="heraldry-footer">
-                <div><strong>Đơn vị vận hành:</strong> @cauHinh.TenPhongQuanLy</div>
-            </div>
-        </section>
-
         <section class="auth-form-pane">
+            <header class="auth-brand">
+                <img class="auth-brand-logo" src="/Images/logo.png" alt="Logo Học viện Kỹ thuật và Công nghệ An ninh" />
+                <div class="auth-brand-copy">
+                    <h1 class="auth-brand-name">HỌC VIỆN KỸ THUẬT VÀ CÔNG NGHỆ AN NINH</h1>
+                    <div class="auth-brand-system">Hệ thống Quản lý Học viên</div>
+                </div>
+            </header>
+
             @if (chuaCoAdmin)
             {
-                <span class="setup-ribbon">Thiết lập lần đầu tiên</span>
                 <h2 class="auth-heading">Khởi tạo Tài khoản Admin</h2>
                 <p class="auth-desc">
                     Hệ thống phát hiện chưa có tài khoản Quản trị viên (Admin). Vui lòng thiết lập tài khoản Admin gốc kèm Gmail khôi phục.
@@ -181,13 +176,7 @@
             }
             else
             {
-                <span class="setup-ribbon" style="background:var(--c-petrol-soft);color:var(--c-petrol-dark);border-color:var(--c-petrol)">
-                    Cổng xác thực tập trung
-                </span>
                 <h2 class="auth-heading">Đăng nhập Hệ thống</h2>
-                <p class="auth-desc">
-                    Sử dụng tài khoản được cấp bởi cấp quản lý cao hơn (Học viên, GVCN, Lãnh đạo Phòng QLHV hoặc Admin).
-                </p>
 
                 @if (!string.IsNullOrEmpty(thongBaoLoi))
                 {
