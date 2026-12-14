@@ -18,7 +18,7 @@
 
 @if (Phien.LaCanBoHoacAdmin || Phien.LaBT_BP)
 {
-    <section class="panel-box oxblood">
+    <section id="mo-phien-diem-danh" class="panel-box oxblood">
         <div class="panel-head">
             <h2 class="panel-title">
                 <RadzenIcon Icon="playlist_add_check_circle" />
@@ -63,6 +63,7 @@
 
         <RadzenDataGrid Data="@dsPhien" TItem="PhienDiemDanh" AllowPaging="true" PageSize="8" Density="Density.Compact"
                         RowSelect="@ChonPhien">
+            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
             <Columns>
                 <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Thời điểm" Width="135px">
                     <Template Context="p"><span class="num"><strong>@p.ThoiGianDiemDanh.ToString("dd/MM/yyyy HH:mm")</strong></span></Template>
@@ -87,9 +88,9 @@
                         <div class="num" style="font-size:11px;color:var(--c-petrol)">Phép: @p.SoNghiCoPhep • Vắng: @p.SoVangKhongPhep</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Xem" Width="68px">
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Xem" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="68px">
                     <Template Context="p">
-                        <RadzenButton Icon="visibility" Size="ButtonSize.ExtraSmall"
+                        <RadzenButton Icon="visibility" aria-label="Xem chi tiết" Size="ButtonSize.ExtraSmall"
                                       ButtonStyle="@(phienDangXem?.MaPhien == p.MaPhien ? ButtonStyle.Primary : ButtonStyle.Light)"
                                       Click="@(() => ChonPhien(p))" />
                     </Template>
@@ -119,6 +120,7 @@
         else
         {
             <RadzenDataGrid Data="@chiTietPhien" TItem="ChiTietDiemDanh" Density="Density.Compact">
+                <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                 <Columns>
                     <RadzenDataGridColumn TItem="ChiTietDiemDanh" Title="Học viên" MinWidth="155px">
                         <Template Context="c">

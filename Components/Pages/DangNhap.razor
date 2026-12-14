@@ -11,25 +11,26 @@
 
 <PageTitle>@(chuaCoAdmin ? "Khởi tạo Admin hệ thống" : (dangQuenMatKhau ? "Khôi phục mật khẩu" : "Đăng nhập")) — @cauHinh.TenTruong</PageTitle>
 
-<div class="auth-backdrop" style="background-image:url('@cauHinh.AnhNenDangNhap')">
+<HeadContent>
+    <link rel="preload" as="image" href="Images/truong.webp" type="image/webp" />
+    <link rel="preload" as="image" href="Images/logo.png" type="image/png" />
+</HeadContent>
+
+<div class="auth-backdrop academy-scene" style="--auth-image: url('@cauHinh.AnhNenDangNhap')">
+    <div class="academy-image" aria-hidden="true"></div>
     <div class="auth-frame">
-        <section class="auth-heraldry">
-            <div>
-                <img src="@cauHinh.LogoTruong" width="60" height="60" />
-                <h1 class="heraldry-school">@cauHinh.TenTruong</h1>
-                <div class="heraldry-system">@cauHinh.TenHeThong</div>
-            </div>
-
-            <div class="heraldry-footer">
-                <div><strong>Đơn vị vận hành:</strong> @cauHinh.TenPhongQuanLy</div>
-            </div>
-        </section>
-
         <section class="auth-form-pane">
+            <header class="auth-brand">
+                <img class="auth-brand-logo" src="Images/logo.png" width="64" height="64" alt="" />
+                <div class="auth-brand-copy">
+                    <h1 class="auth-brand-name">@cauHinh.TenTruong</h1>
+                    <div class="auth-brand-system">@cauHinh.TenHeThong</div>
+                </div>
+            </header>
             @if (chuaCoAdmin)
             {
                 <span class="setup-ribbon">Thiết lập lần đầu tiên</span>
-                <h2 class="auth-heading">Khởi tạo Tài khoản Admin</h2>
+                <h2 class="auth-heading">Khởi tạo tài khoản quản trị</h2>
                 <p class="auth-desc">
                     Hệ thống phát hiện chưa có tài khoản Quản trị viên (Admin). Vui lòng thiết lập tài khoản Admin gốc kèm Gmail khôi phục.
                 </p>
@@ -181,13 +182,7 @@
             }
             else
             {
-                <span class="setup-ribbon" style="background:var(--c-petrol-soft);color:var(--c-petrol-dark);border-color:var(--c-petrol)">
-                    Cổng xác thực tập trung
-                </span>
                 <h2 class="auth-heading">Đăng nhập Hệ thống</h2>
-                <p class="auth-desc">
-                    Sử dụng tài khoản được cấp bởi cấp quản lý cao hơn (Học viên, GVCN, Lãnh đạo Phòng QLHV hoặc Admin).
-                </p>
 
                 @if (!string.IsNullOrEmpty(thongBaoLoi))
                 {
@@ -214,7 +209,7 @@
                         </button>
                     </div>
 
-                    <RadzenButton Text="@(dangXuLy ? "Đang xác thực..." : "Đăng nhập điều hành")"
+                    <RadzenButton Text="@(dangXuLy ? "Đang xác thực..." : "Đăng nhập")"
                                   Icon="login"
                                   ButtonStyle="ButtonStyle.Primary"
                                   Disabled="@dangXuLy"
@@ -225,6 +220,12 @@
         </section>
     </div>
 </div>
+
+<template id="login-intro-template">
+    <div class="login-intro" data-login-intro hidden aria-hidden="true">
+        <img class="login-intro-logo" src="Images/logo.png" width="180" height="180" alt="" fetchpriority="high" />
+    </div>
+</template>
 
 @code {
     private CauHinhTruong cauHinh = new();

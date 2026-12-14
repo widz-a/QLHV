@@ -14,7 +14,7 @@ public class CauHinhTruong
     public string TenHeThong { get; set; } = "Hệ thống Quản lý Học viên";
     public string NamHocHienTai { get; set; } = "2025 - 2026";
     public int HocKyHienTai { get; set; } = 2;
-    public string AnhNenDangNhap { get; set; } = "/Images/truong.jpg";
+    public string AnhNenDangNhap { get; set; } = "/Images/T07.jpg";
     public string LogoTruong { get; set; } = "/Images/logo.png";
 }
 

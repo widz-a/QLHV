@@ -1,0 +1,56 @@
+<nav class="sidebar-nav" aria-label="Điều hướng chính">
+    <div class="nav-section-label">Chỉ huy & Hồ sơ</div>
+    <NavLink class="nav-link-item" title="Trang chủ" href="/" Match="NavLinkMatch.All">
+        <RadzenIcon Icon="space_dashboard" />
+        <span>Trang chủ</span>
+    </NavLink>
+    <NavLink class="nav-link-item" title="Hồ sơ Học viên" href="hoc-vien">
+        <RadzenIcon Icon="badge" />
+        <span>Hồ sơ Học viên</span>
+    </NavLink>
+    <NavLink class="nav-link-item" title="Trung đội & Cán bộ PQLHV" href="don-vi-can-bo">
+        <RadzenIcon Icon="account_tree" />
+        <span>Trung đội & Cán bộ PQLHV</span>
+    </NavLink>
+
+    <div class="nav-section-label">Đào tạo & Rèn luyện</div>
+    <NavLink class="nav-link-item" title="Điểm học tập" href="diem-hoc-tap">
+        <RadzenIcon Icon="school" />
+        <span>Điểm học tập</span>
+    </NavLink>
+    <NavLink class="nav-link-item" title="Điểm rèn luyện" href="diem-ren-luyen">
+        <RadzenIcon Icon="military_tech" />
+        <span>Điểm rèn luyện</span>
+    </NavLink>
+    <NavLink class="nav-link-item" title="Khen thưởng & Kỷ luật" href="khen-thuong-ky-luat">
+        <RadzenIcon Icon="workspace_premium" />
+        <span>Khen thưởng & Kỷ luật</span>
+    </NavLink>
+
+    <div class="nav-section-label">Quân số & Trực ban</div>
+    <NavLink class="nav-link-item" title="Nghỉ tranh thủ trong ngày" href="nghi-tranh-thu">
+        <RadzenIcon Icon="assignment_turned_in" />
+        <span>Nghỉ tranh thủ trong ngày</span>
+    </NavLink>
+    <NavLink class="nav-link-item" title="Trực - Nghỉ Lễ, Tết, Cuối tuần" href="truc-nghi">
+        <RadzenIcon Icon="event_repeat" />
+        <span>Trực - Nghỉ Lễ, Tết, Cuối tuần</span>
+    </NavLink>
+    <NavLink class="nav-link-item" title="Điểm danh quân số" href="diem-danh">
+        <RadzenIcon Icon="fact_check" />
+        <span>Điểm danh quân số</span>
+    </NavLink>
+
+    @if (LaAdmin)
+    {
+        <div class="nav-section-label">Quản trị hệ thống</div>
+        <NavLink class="nav-link-item" title="Danh mục & Cấu hình trường" href="danh-muc">
+            <RadzenIcon Icon="tune" />
+            <span>Danh mục & Cấu hình trường</span>
+        </NavLink>
+    }
+</nav>
+
+@code {
+    [Parameter] public bool LaAdmin { get; set; }
+}

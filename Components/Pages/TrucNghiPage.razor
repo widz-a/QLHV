@@ -20,6 +20,20 @@
     }
 </div>
 
+@{
+    var buocHienTai = moTaoDot || DotHienTai is null ? 1 :
+        ChiTieuTrungDoiHienTai is null ? 2 :
+        dsChiTieuTieuDoi.Count == 0 ? 3 :
+        dsPhanCongToanTrungDoi.Count == 0 ? 4 : 5;
+}
+<ol class="workflow-steps" aria-label="Quy trình trực và nghỉ">
+    <li aria-current="@(buocHienTai == 1 ? "step" : null)"><span>1</span> Tạo đợt</li>
+    <li aria-current="@(buocHienTai == 2 ? "step" : null)"><span>2</span> Định mức trung đội</li>
+    <li aria-current="@(buocHienTai == 3 ? "step" : null)"><span>3</span> Giao chỉ tiêu tiểu đội</li>
+    <li aria-current="@(buocHienTai == 4 ? "step" : null)"><span>4</span> Lập danh sách trực</li>
+    <li aria-current="@(buocHienTai == 5 ? "step" : null)"><span>5</span> Kê khai nơi nghỉ</li>
+</ol>
+
 @if (moTaoDot && (Phien.LaLanhDaoPQLHV || Phien.LaAdmin))
 {
     <section class="panel-box crimson">
@@ -118,6 +132,7 @@
             </div>
 
             <RadzenDataGrid Data="@dsChiTieuTieuDoi" TItem="ChiTieuTrucTieuDoi" Density="Density.Compact">
+                <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                 <Columns>
                     <RadzenDataGridColumn TItem="ChiTieuTrucTieuDoi" Property="MaTieuDoiHienThi" Title="Tiểu đội" />
                     <RadzenDataGridColumn TItem="ChiTieuTrucTieuDoi" Property="QuanSoTieuDoi" Title="Biên chế" Width="85px" />
@@ -174,7 +189,7 @@
             @foreach (var hv in DsHocVienThuocTieuDoiDangChon)
             {
                 bool dangChonTruc = tapMaHocVienTruc.Contains(hv.MaHocVien);
-                <div style="padding:10px 12px;border:1px solid @(dangChonTruc ? "var(--c-crimson)" : "var(--border-line)");background:@(dangChonTruc ? "#FDF3F2" : "var(--bg-subtle)");border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="padding:10px 12px;border:1px solid @(dangChonTruc ? "var(--c-crimson)" : "var(--border-line)");background:@(dangChonTruc ? "var(--workspace-selected-row, #FDF3F2)" : "var(--bg-subtle)");border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:8px">
                     <div>
                         <strong>@hv.HoVaTen</strong>
                         <div style="font-size:11.5px;color:var(--ink-muted)">@hv.MaHocVien @(string.IsNullOrEmpty(hv.MaChucVu) ? "" : $"• {hv.MaChucVu}")</div>
@@ -229,6 +244,7 @@
         }
 
         <RadzenDataGrid Data="@dsPhanCongToanTrungDoi" TItem="PhanCongTrucNghiHocVien" Density="Density.Compact">
+            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
             <Columns>
                 <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Property="MaHocVien" Title="Mã HV" Width="100px" />
                 <RadzenDataGridColumn TItem="PhanCongTrucNghiHocVien" Property="HoVaTen" Title="Họ và tên" Width="165px" />
