@@ -141,7 +141,7 @@
                                         <label class="field-label">Chức vụ</label>
                                         <div style="display:flex;gap:6px">
                                             <RadzenTextBox @bind-Value="tv.ChucVu" Style="flex:1" />
-                                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                            <RadzenButton Icon="delete" aria-label="Xóa mục" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
                                                           Click="@(() => hoSo.ThanhVienGiaDinh.Remove(tv))" />
                                         </div>
                                     </div>

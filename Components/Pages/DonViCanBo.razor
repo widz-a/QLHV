@@ -66,6 +66,7 @@
     }
 
     <RadzenDataGrid Data="@dsCanBo" TItem="CanBoPQLHV" Density="Density.Compact">
+        <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
         <Columns>
             <RadzenDataGridColumn TItem="CanBoPQLHV" Property="MaCanBo" Title="Mã CB" Width="90px" />
             <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Cấp bậc, Họ và tên" MinWidth="185px">
@@ -104,7 +105,7 @@
                     }
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Thao tác & Tài khoản" Width="250px">
+            <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Thao tác & Tài khoản" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="250px">
                 <Template Context="cb">
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                         @if (Phien.LaAdmin || Phien.LaLanhDaoPQLHV)
@@ -176,6 +177,7 @@
         }
 
         <RadzenDataGrid Data="@dsTrungDoi" TItem="TrungDoi" Density="Density.Compact">
+            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
             <Columns>
                 <RadzenDataGridColumn TItem="TrungDoi" Property="MaTrungDoi" Title="Mã" Width="85px" />
                 <RadzenDataGridColumn TItem="TrungDoi" Title="Trung đội & Khóa" MinWidth="150px">
@@ -190,9 +192,9 @@
                 </RadzenDataGridColumn>
                 @if (Phien.LaCanBoHoacAdmin)
                 {
-                    <RadzenDataGridColumn TItem="TrungDoi" Title="Sửa" Width="70px">
+                    <RadzenDataGridColumn TItem="TrungDoi" Title="Sửa" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="70px">
                         <Template Context="td">
-                            <RadzenButton Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                            <RadzenButton Icon="edit" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                           Click="@(() => MoFormTrungDoi(td, false))" />
                         </Template>
                     </RadzenDataGridColumn>
@@ -225,6 +227,7 @@
         }
 
         <RadzenDataGrid Data="@dsTieuDoi" TItem="TieuDoi" AllowPaging="true" PageSize="8" Density="Density.Compact">
+            <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
             <Columns>
                 <RadzenDataGridColumn TItem="TieuDoi" Property="MaTrungDoi" Title="Thuộc Trung đội" />
                 <RadzenDataGridColumn TItem="TieuDoi" Property="MaTieuDoiHienThi" Title="Tiểu đội" Width="150px" />

@@ -13,7 +13,7 @@
             Học viên đăng ký → gửi thông báo trình GVCN giải quyết → trình Lãnh đạo PQLHV giải quyết (hoặc Lãnh đạo PQLHV duyệt trực tiếp). Tự động liên kết sang Điểm danh.
         </p>
     </div>
-    <RadzenButton Text="Đăng ký nghỉ tranh thủ" Icon="note_add" ButtonStyle="ButtonStyle.Primary" Click="@MoFormDangKy" />
+    <RadzenButton id="dang-ky-nghi" Text="Đăng ký nghỉ tranh thủ" Icon="note_add" ButtonStyle="ButtonStyle.Primary" Click="@MoFormDangKy" />
 </div>
 
 @if (moDangKy)
@@ -92,6 +92,7 @@
     </div>
 
     <RadzenDataGrid Data="@danhSach" TItem="NghiTranhThu" AllowPaging="true" PageSize="10" Density="Density.Compact">
+        <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
         <Columns>
             <RadzenDataGridColumn TItem="NghiTranhThu" Property="MaNghiTranhThu" Title="Mã phiếu" Width="145px" />
             <RadzenDataGridColumn TItem="NghiTranhThu" Title="Học viên & Đơn vị" Width="180px">
@@ -141,7 +142,7 @@
             </RadzenDataGridColumn>
             @if (Phien.LaCanBoHoacAdmin)
             {
-                <RadzenDataGridColumn TItem="NghiTranhThu" Title="Giải quyết" Width="170px">
+                <RadzenDataGridColumn TItem="NghiTranhThu" Title="Giải quyết" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="205px">
                     <Template Context="n">
                         @if (CoTheDuyetDon(n))
                         {

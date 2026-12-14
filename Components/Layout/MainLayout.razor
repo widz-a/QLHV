@@ -3,7 +3,7 @@
 @inject TaiKhoanRepository TaiKhoanRepo
 @inject CauHinhService CauHinhSvc
 @inject QuanSoDieuHanhRepository QuanSoRepo
-@inject DialogService DialogSvc
+@inject HoSoCaNhanRepository HoSoCaNhanRepo
 @inject NavigationManager Nav
 
 <RadzenComponents />
@@ -11,66 +11,24 @@
 @if (phien is not null)
 {
     <div class="command-shell">
-        <aside class="command-sidebar">
+        <div class="command-backdrop" aria-hidden="true"><div class="command-backdrop-image"></div></div>
+        <div class="sidebar-scrim" data-sidebar-close aria-hidden="true"></div>
+        <aside class="command-sidebar" id="command-sidebar" aria-label="Thanh điều hướng">
+            <button type="button" class="shell-icon sidebar-close" data-sidebar-close aria-label="Đóng menu">
+                <RadzenIcon Icon="close" />
+            </button>
             <div class="brand-crest">
                 <div class="brand-academy-row">
-                    <img src="@cauHinh.LogoTruong" width="34" height="34" />
-                    <div class="brand-school-name">@cauHinh.TenTruong</div>
+                    <a class="brand-school-name brand-home" href="/" title="Về trang chủ">
+                        <picture>
+                            <source srcset="Images/logo-sidebar.webp" type="image/webp" />
+                            <img class="command-logo" src="Images/logo-sidebar.png" width="44" height="44" alt="Logo Học viện Kỹ thuật và Công nghệ An ninh" />
+                        </picture>
+                    </a>
                 </div>
             </div>
 
-            <nav class="sidebar-nav">
-                <div class="nav-section-label">Chỉ huy & Hồ sơ</div>
-                <NavLink class="nav-link-item" href="" Match="NavLinkMatch.All">
-                    <RadzenIcon Icon="space_dashboard" />
-                    <span>Tổng quan điều hành</span>
-                </NavLink>
-                <NavLink class="nav-link-item" href="hoc-vien">
-                    <RadzenIcon Icon="badge" />
-                    <span>Hồ sơ Học viên</span>
-                </NavLink>
-                <NavLink class="nav-link-item" href="don-vi-can-bo">
-                    <RadzenIcon Icon="account_tree" />
-                    <span>Trung đội & Cán bộ PQLHV</span>
-                </NavLink>
-
-                <div class="nav-section-label">Đào tạo & Rèn luyện</div>
-                <NavLink class="nav-link-item" href="diem-hoc-tap">
-                    <RadzenIcon Icon="school" />
-                    <span>Điểm học tập</span>
-                </NavLink>
-                <NavLink class="nav-link-item" href="diem-ren-luyen">
-                    <RadzenIcon Icon="military_tech" />
-                    <span>Điểm rèn luyện</span>
-                </NavLink>
-                <NavLink class="nav-link-item" href="khen-thuong-ky-luat">
-                    <RadzenIcon Icon="workspace_premium" />
-                    <span>Khen thưởng & Kỷ luật</span>
-                </NavLink>
-
-                <div class="nav-section-label">Quân số & Trực ban</div>
-                <NavLink class="nav-link-item" href="nghi-tranh-thu">
-                    <RadzenIcon Icon="assignment_turned_in" />
-                    <span>Nghỉ tranh thủ trong ngày</span>
-                </NavLink>
-                <NavLink class="nav-link-item" href="truc-nghi">
-                    <RadzenIcon Icon="event_repeat" />
-                    <span>Trực - Nghỉ Lễ, Tết, Cuối tuần</span>
-                </NavLink>
-                <NavLink class="nav-link-item" href="diem-danh">
-                    <RadzenIcon Icon="fact_check" />
-                    <span>Điểm danh quân số</span>
-                </NavLink>
-
-                @if (phien.LaAdmin)
-                {
-                    <div class="nav-section-label">Quản trị hệ thống</div>
-                    <NavLink class="nav-link-item" href="danh-muc">
-                        <RadzenIcon Icon="tune" />
-                        <span>Danh mục & Cấu hình trường</span>
-                    </NavLink>
-                }
-            </nav>
+            <NavMenu LaAdmin="@phien.LaAdmin" />
 
             <div class="sidebar-footer">
                 <div class="user-card-role">@CapQuyenHangSo.TenHienThi(phien.CapQuyen)</div>
@@ -86,10 +44,17 @@
                         <span> (@phien.MaChucVuHocVien)</span>
                     }
                 </div>
-                <button type="button" class="btn-logout" style="margin-top:8px;border-color:rgba(255,243,176,0.35)" @onclick="MoTaiKhoanCaNhanAsync">
-                    <RadzenIcon Icon="manage_accounts" Style="font-size:16px" />
+                <a class="btn-logout" href="/ho-so-cua-toi?tab=bao-mat" title="Gmail và mật khẩu">
+                    @if (AnhDaiDienService.Url(hoSoCaNhan?.AnhDaiDien) is { } avatarSidebar)
+                    {
+                        <img class="account-avatar" src="@avatarSidebar" alt="" />
+                    }
+                    else
+                    {
+                        <RadzenIcon Icon="manage_accounts" Style="font-size:16px" />
+                    }
                     <span>Gmail &amp; Mật khẩu</span>
-                </button>
+                </a>
                 <a class="btn-logout" href="/api/auth/dang-xuat">
                     <RadzenIcon Icon="logout" Style="font-size:16px" />
                     <span>Đăng xuất phiên</span>
@@ -99,13 +64,35 @@
 
         <div class="command-main">
             <header class="command-topbar">
-                <div>
-                    <div class="topbar-system-title">@cauHinh.TenPhongQuanLy</div>
-                    <div class="topbar-meta">@cauHinh.TenHeThong</div>
-                </div>
+                <button type="button" class="shell-icon sidebar-toggle" data-sidebar-toggle aria-controls="command-sidebar" aria-expanded="false" aria-label="Mở menu">
+                    <RadzenIcon Icon="menu" />
+                </button>
+                <a class="command-profile-link" href="/ho-so-cua-toi" aria-label="Mở hồ sơ của tôi">
+                    <div class="command-welcome">
+                        <div class="topbar-meta">Chào mừng</div>
+                        <div class="topbar-system-title">@(hoSoCaNhan?.HoTen ?? phien.HoVaTen)</div>
+                    </div>
+                    <span class="academic-pill chip">Năm học @cauHinh.NamHocHienTai · Học kỳ @cauHinh.HocKyHienTai</span>
+                </a>
                 <div class="topbar-actions">
-                    <span class="academic-pill">Năm học @cauHinh.NamHocHienTai • Học kỳ @cauHinh.HocKyHienTai</span>
-                    <button type="button" class="notif-trigger" @onclick="BatTatThongBao">
+                    <details class="quick-actions">
+                        <summary class="command-tool" title="Tạo nhanh" aria-label="Tạo nhanh"><RadzenIcon Icon="add" /></summary>
+                        <div class="quick-actions-menu">
+                            @if (phien.LaCanBoHoacAdmin)
+                            {
+                                <a href="/hoc-vien#tao-ho-so">Thêm hồ sơ học viên</a>
+                            }
+                            <a href="/nghi-tranh-thu#dang-ky-nghi">Đăng ký nghỉ tranh thủ</a>
+                            @if (phien.LaCanBoHoacAdmin || phien.LaBT_BP)
+                            {
+                                <a href="/diem-danh#mo-phien-diem-danh">Mở phiên điểm danh</a>
+                            }
+                        </div>
+                    </details>
+                    <a class="command-tool" href="/hoc-vien" title="Tra cứu học viên" aria-label="Tra cứu học viên"><RadzenIcon Icon="search" /></a>
+                    <button type="button" class="notif-trigger"
+                            aria-label="@(SoChuaDoc > 0 ? $"Thông báo, {SoChuaDoc} chưa đọc" : "Thông báo")"
+                            aria-expanded="@(moThongBao ? "true" : "false")" @onclick="BatTatThongBao">
                         <RadzenIcon Icon="notifications" Style="font-size:18px" />
                         <span>Thông báo</span>
                         @if (SoChuaDoc > 0)
@@ -113,14 +100,28 @@
                             <span class="notif-count">@SoChuaDoc</span>
                         }
                     </button>
+                    <button type="button" class="command-tool command-theme" data-ui-theme-toggle aria-label="Đổi chế độ ngày hoặc đêm">
+                        <span class="command-sun"><RadzenIcon Icon="light_mode" /></span>
+                        <span class="command-moon"><RadzenIcon Icon="dark_mode" /></span>
+                    </button>
+                    <a class="command-tool command-account" href="/ho-so-cua-toi" title="Hồ sơ của tôi" aria-label="Hồ sơ của tôi">
+                        @if (AnhDaiDienService.Url(hoSoCaNhan?.AnhDaiDien) is { } avatar)
+                        {
+                            <img src="@avatar" alt="" />
+                        }
+                        else
+                        {
+                            @(string.Concat((hoSoCaNhan?.HoTen ?? phien.HoVaTen).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(tu => char.ToUpperInvariant(tu[0]))))
+                        }
+                    </a>
                 </div>
 
                 @if (moThongBao)
                 {
                     <div class="notif-drawer">
-                        <div class="panel-head" style="padding:10px 14px;margin:0;background:#FAF6EA">
+                        <div class="panel-head notif-panel-head">
                             <strong style="color:var(--c-oxblood)">Tờ trình & Thông báo điều hành</strong>
-                            <RadzenButton Icon="close" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" Click="@(() => moThongBao = false)" />
+                            <RadzenButton Icon="close" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Light" aria-label="Đóng thông báo" Click="@(() => moThongBao = false)" />
                         </div>
                         @if (thongBaos.Count == 0)
                         {
@@ -130,13 +131,13 @@
                         {
                             @foreach (var tb in thongBaos)
                             {
-                                <div class="notif-item @(tb.DaDoc ? "" : "unread")" @onclick="() => MoChiTietThongBao(tb)">
-                                    <div style="display:flex;justify-content:space-between;gap:8px">
+                                <button type="button" class="notif-item @(tb.DaDoc ? "" : "unread")" @onclick="() => MoChiTietThongBao(tb)">
+                                    <span style="display:flex;justify-content:space-between;gap:8px">
                                         <strong style="color:var(--c-oxblood);font-size:13px">@tb.TieuDe</strong>
                                         <span class="num" style="font-size:11px;color:var(--ink-muted)">@tb.ThoiGianTao.ToString("dd/MM HH:mm")</span>
-                                    </div>
-                                    <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:3px">@tb.NoiDung</div>
-                                </div>
+                                    </span>
+                                    <span style="display:block;font-size:12.5px;color:var(--ink-secondary);margin-top:3px">@tb.NoiDung</span>
+                                </button>
                             }
                         }
                     </div>
@@ -147,7 +148,10 @@
                 <CascadingValue Value="phien">
                     <CascadingValue Value="cauHinh">
                         <CascadingValue Name="LamMoiCauHinh" Value="@((Action)TaiLaiCauHinhVaThongBao)">
-                            @Body
+
+                            <CascadingValue Name="LamMoiHoSoCaNhan" Value="@((Action)TaiLaiHoSoCaNhan)">
+                                @Body
+                            </CascadingValue>
                         </CascadingValue>
                     </CascadingValue>
                 </CascadingValue>
@@ -161,6 +165,7 @@
     private CauHinhTruong cauHinh = new();
     private List<ThongBaoHeThong> thongBaos = [];
     private bool moThongBao;
+    private HoSoCaNhan? hoSoCaNhan;
     private int SoChuaDoc => thongBaos.Count(x => !x.DaDoc);
 
     protected override async Task OnInitializedAsync()
@@ -179,6 +184,7 @@
             return;
         }
 
+        hoSoCaNhan = HoSoCaNhanRepo.Doc(phien.TenDangNhap);
         thongBaos = QuanSoRepo.LayThongBaoChoPhien(phien);
     }
 
@@ -197,15 +203,12 @@
         moThongBao = !moThongBao;
     }
 
-    private async Task MoTaiKhoanCaNhanAsync()
+    private void TaiLaiHoSoCaNhan()
     {
         if (phien is null) return;
-        await DialogSvc.OpenAsync<HopThoaiTaiKhoanCaNhan>(
-            "Cập nhật Gmail & Đổi mật khẩu cá nhân",
-            new Dictionary<string, object> { ["Phien"] = phien },
-            new DialogOptions { Width = "480px" });
+        hoSoCaNhan = HoSoCaNhanRepo.Doc(phien.TenDangNhap);
+        StateHasChanged();
     }
-
     private void MoChiTietThongBao(ThongBaoHeThong tb)
     {
         if (!tb.DaDoc)
@@ -218,3 +221,4 @@
             Nav.NavigateTo(tb.DuongDan);
     }
 }
+

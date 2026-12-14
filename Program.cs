@@ -54,6 +54,8 @@ builder.Services.AddSingleton<OtpService>();
 builder.Services.AddScoped<KhoiTaoCSDL>();
 builder.Services.AddScoped<KetNoiCSDL>();
 builder.Services.AddScoped<TaiKhoanRepository>();
+builder.Services.AddScoped<HoSoCaNhanRepository>();
+builder.Services.AddScoped<AnhDaiDienService>();
 builder.Services.AddScoped<HoSoDonViRepository>();
 builder.Services.AddScoped<HocTapRenLuyenRepository>();
 builder.Services.AddScoped<QuanSoDieuHanhRepository>();
@@ -64,6 +66,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<KhoiTaoCSDL>().KhoiTao();
+    scope.ServiceProvider.GetRequiredService<HoSoCaNhanRepository>().KhoiTao();
 }
 
 if (!app.Environment.IsDevelopment())
