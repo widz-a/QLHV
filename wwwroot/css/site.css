@@ -876,4 +876,63 @@ html, body {
     .col-span-2, .col-span-3 {
         grid-column: span 1;
     }
+} /* <-- Đóng @media (max-width: 920px) */
+
+.no-select {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.no-select input,
+.no-select textarea,
+.no-select [contenteditable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+}
+
+.auth-no-select,
+.auth-no-select *:not(input):not(textarea):not([contenteditable="true"]):not(.rz-inputtext):not(.rz-textbox):not(.pw-input) {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+.auth-no-select input,
+.auth-no-select textarea,
+.auth-no-select [contenteditable="true"],
+.auth-no-select .rz-inputtext,
+.auth-no-select .rz-textbox,
+.auth-no-select .pw-input {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+}
+.app-no-select,
+.app-no-select *:not(input):not(textarea):not([contenteditable="true"]):not(.rz-inputtext):not(.rz-textbox):not(.rz-textarea):not(.rz-numeric-input):not(.rz-spinner-input):not(.rz-cell-editor):not(.pw-input) {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+    user-select: none !important;
+}
+
+.app-no-select input,
+.app-no-select textarea,
+.app-no-select [contenteditable="true"],
+.app-no-select .rz-inputtext,
+.app-no-select .rz-textbox,
+.app-no-select .rz-textarea,
+.app-no-select .rz-numeric-input,
+.app-no-select .rz-spinner-input,
+.app-no-select .rz-cell-editor,
+.app-no-select .pw-input {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
 }
