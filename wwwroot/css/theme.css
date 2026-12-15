@@ -690,7 +690,6 @@ body { font-family: var(--font-interface); }
 .command-content .rz-grid-table tbody tr:nth-child(even) td { background: var(--grid-stripe); }
 .command-content .rz-grid-table tbody tr:hover td { background: var(--grid-hover); }
 .command-content .rz-grid-table tbody :is(.rz-state-highlight, [aria-selected="true"]) td { background: #f2ddba; }
-.command-content .rz-grid-table .rz-frozen-cell-right { box-shadow: -6px 0 8px -7px #634d3a; }
 .grid-empty-state { display: grid; place-items: center; gap: 6px; padding: 22px 12px; color: var(--ink-secondary); text-align: center; }
 .grid-empty-state .rzi { color: var(--teal); font-size: 26px; }
 .tag-badge { border-radius: var(--radius-pill); white-space: normal; }
@@ -760,10 +759,6 @@ body { font-family: var(--font-interface); }
     .academy-image { transform: none; }
     .overview-kpis { margin-inline: 6px; }
     .overview-hero { min-height: 440px; }
-    .command-content .rz-grid-table .rz-frozen-cell-right {
-        position: static;
-        box-shadow: none;
-    }
     .theme-switch button { min-height: 40px; }
     .workflow-steps { grid-template-columns: 1fr; }
 }
@@ -1279,7 +1274,6 @@ body:has(.command-shell) .rz-dialog .rz-grid-table thead th {
 body:has(.command-shell) .rz-dialog .rz-grid-table {
     --rz-grid-header-color: var(--data-head-ink);
     --rz-grid-cell-color: var(--data-ink);
-    --rz-grid-frozen-cell-border: 0;
 }
 :where(.command-shell .command-content, body:has(.command-shell) .rz-dialog) .rz-grid-table tbody tr { --data-row: var(--data-odd); }
 :where(.command-shell .command-content, body:has(.command-shell) .rz-dialog) .rz-grid-table tbody tr:nth-child(even) { --data-row: var(--data-even); }
@@ -1302,19 +1296,6 @@ body:has(.command-shell) .rz-dialog .rz-grid-table tbody tr td {
 }
 .command-shell .command-content .rz-grid-table .rz-cell-data strong { font-weight: 600; }
 .command-shell .command-content .rz-grid-table .rz-cell-data .tag-badge { white-space: nowrap; }
-.command-shell .command-content .student-grid .rz-frozen-cell-right .rz-cell-data > div { gap: 10px !important; }
-@media (min-width: 900px) {
-    .command-shell .command-content .rz-grid-table .rz-frozen-cell-right {
-        position: sticky;
-        right: 0;
-        z-index: 1;
-        box-shadow: -12px 0 16px -8px #0008;
-    }
-    .command-shell .command-content .rz-grid-table thead .rz-frozen-cell-right { z-index: 3; }
-}
-@media (max-width: 899px) {
-    .command-shell .command-content .rz-grid-table .rz-frozen-cell-right { position: static; box-shadow: none; }
-}
 .command-shell :is(.rz-paginator,.rz-tabview-nav) {
     color: var(--data-ink);
     background: var(--data-head);
@@ -1381,9 +1362,26 @@ body:has(.command-shell) :is(.rz-dialog,.rz-dropdown-panel,.rz-datepicker-calend
 
 .command-shell .student-grid { --student-actions-width: 330px; }
 .command-shell .command-content .rz-grid-table .rz-cell-data { line-height: 1.5; }
-.command-shell .command-content .student-grid .rz-frozen-cell-right .rz-button {
+.command-shell .command-content .student-grid .grid-action-button {
     min-height: 40px;
     white-space: normal;
+}
+.command-shell .command-content .grid-action-button {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    max-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0;
+}
+.command-shell .command-content .grid-action-button .rz-button-text {
+    display: none !important;
 }
 @media (min-width: 900px) {
     .command-shell .command-content .student-grid .rz-grid-table :is(th,td):nth-child(8) {
@@ -1392,16 +1390,10 @@ body:has(.command-shell) :is(.rz-dialog,.rz-dropdown-panel,.rz-datepicker-calend
         max-width: var(--student-actions-width);
     }
     .command-shell .command-content .student-grid .rz-grid-table :is(th,td):nth-child(7) {
-        position: sticky;
-        right: var(--student-actions-width);
         width: 150px;
         min-width: 150px;
         max-width: 150px;
-        z-index: 1;
-        box-shadow: -12px 0 16px -8px #0008;
     }
-    .command-shell .command-content .student-grid thead th:nth-child(7) { z-index: 3; }
-    .command-shell .command-content .student-grid .rz-frozen-cell-right { box-shadow: none; }
 }
 [data-theme="night"] body:has(.command-shell) .rz-dialog :is(.formula-banner,.pw-toggle-btn,.caps-indicator) {
     color: var(--data-head-ink);

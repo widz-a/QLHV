@@ -84,12 +84,12 @@ else
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="MaChucVu" Title="Ký hiệu" Width="110px" />
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="TenChucVu" Title="Tên chức vụ học viên" />
                         <RadzenDataGridColumn TItem="DanhMucChucVu" Property="NhomChucVu" Title="Phân nhóm" Width="190px" />
-                        <RadzenDataGridColumn TItem="DanhMucChucVu" Title="Thao tác" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="110px">
+                        <RadzenDataGridColumn TItem="DanhMucChucVu" Title="Thao tác" Width="110px">
                             <Template Context="c">
                                 <div style="display:flex;gap:5px">
-                                    <RadzenButton Icon="edit" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                                    <RadzenButton Class="grid-action-button" Icon="edit" Text="Chỉnh sửa" Title="Chỉnh sửa" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                                   Click="@(() => cvMoi = new DanhMucChucVu { MaChucVu = c.MaChucVu, TenChucVu = c.TenChucVu, NhomChucVu = c.NhomChucVu, ThuTu = c.ThuTu })" />
-                                    <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                    <RadzenButton Class="grid-action-button" Icon="delete" Text="Xóa mục" Title="Xóa mục" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                                   Click="@(() => XoaChucVu(c.MaChucVu))" />
                                 </div>
                             </Template>
@@ -112,9 +112,9 @@ else
                             <Columns>
                                 <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Property="MaQuanHe" Title="Mã" Width="90px" />
                                 <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Property="TenQuanHe" Title="Mối quan hệ" />
-                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Title="Xóa" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="70px">
+                                <RadzenDataGridColumn TItem="DanhMucQuanHeGiaDinh" Title="Xóa" Width="70px">
                                     <Template Context="q">
-                                        <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                        <RadzenButton Class="grid-action-button" Icon="delete" Text="Xóa mục" Title="Xóa mục" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                                       Click="@(() => XoaQuanHe(q.MaQuanHe))" />
                                     </Template>
                                 </RadzenDataGridColumn>
@@ -134,9 +134,9 @@ else
                             <Columns>
                                 <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Property="MaDoiTuong" Title="Mã" Width="90px" />
                                 <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Property="TenDoiTuong" Title="Tên đối tượng" />
-                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Title="Xóa" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="70px">
+                                <RadzenDataGridColumn TItem="DanhMucDoiTuongTuyenSinh" Title="Xóa" Width="70px">
                                     <Template Context="d">
-                                        <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                                        <RadzenButton Class="grid-action-button" Icon="delete" Text="Xóa mục" Title="Xóa mục" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                                       Click="@(() => XoaDoiTuong(d.MaDoiTuong))" />
                                     </Template>
                                 </RadzenDataGridColumn>

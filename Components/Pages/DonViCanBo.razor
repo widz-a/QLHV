@@ -10,9 +10,6 @@
     <div>
         <div class="page-kicker">Tổ chức biên chế đơn vị • Phòng Quản lý học viên</div>
         <h1 class="page-title">Trung đội, Tiểu đội & Cán bộ Phòng QLHV</h1>
-        <p class="page-subtitle">
-            Giáo viên chủ nhiệm (GVCN) và Lãnh đạo Phòng QLHV thuộc biên chế Phòng QLHV (không thuộc quân số trung đội).
-        </p>
     </div>
 </div>
 
@@ -20,7 +17,7 @@
     <div class="panel-head">
         <h2 class="panel-title">
             <RadzenIcon Icon="shield_person" />
-            <span>Cán bộ Phòng Quản lý học viên (Lãnh đạo PQLHV & GVCN)</span>
+            <span>Cán bộ Phòng Quản lý học viên</span>
         </h2>
         @if (Phien.LaAdmin || Phien.LaLanhDaoPQLHV)
         {
@@ -68,27 +65,14 @@
     <RadzenDataGrid Data="@dsCanBo" TItem="CanBoPQLHV" Density="Density.Compact">
         <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
         <Columns>
-            <RadzenDataGridColumn TItem="CanBoPQLHV" Property="MaCanBo" Title="Mã CB" Width="90px" />
+            <RadzenDataGridColumn TItem="CanBoPQLHV" Property="MaCanBo" Title="Mã Cán bộ" Width="90px" />
             <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Cấp bậc, Họ và tên" MinWidth="185px">
                 <Template Context="cb">
                     <strong>@cb.CapBac @cb.HoVaTen</strong>
                     <div style="font-size:11.5px;color:var(--ink-muted)">@cb.DonVi</div>
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Phân loại" Width="155px">
-                <Template Context="cb">
-                    @if (cb.LoaiCanBo == CapQuyenHangSo.LanhDaoPQLHV)
-                    {
-                        <span class="tag-badge tag-oxblood">Lãnh đạo PQLHV</span>
-                    }
-                    else
-                    {
-                        <span class="tag-badge tag-petrol">GVCN</span>
-                    }
-                </Template>
-            </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="CanBoPQLHV" Property="ChucVuCongTac" Title="Chức vụ & Phân công" />
-            <RadzenDataGridColumn TItem="CanBoPQLHV" Property="MaCacTrungDoiChuNhiem" Title="Mã trung đội chủ nhiệm" Width="160px" />
             <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Tài khoản" Width="125px">
                 <Template Context="cb">
                     @if (string.IsNullOrEmpty(cb.TenDangNhap))
@@ -105,24 +89,24 @@
                     }
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Thao tác & Tài khoản" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="250px">
+            <RadzenDataGridColumn TItem="CanBoPQLHV" Title="Thao tác & Tài khoản" Width="250px">
                 <Template Context="cb">
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                         @if (Phien.LaAdmin || Phien.LaLanhDaoPQLHV)
                         {
-                            <RadzenButton Text="Chỉnh sửa" Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                            <RadzenButton Class="grid-action-button" Text="Chỉnh sửa" Title="Chỉnh sửa" aria-label="Chỉnh sửa" Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                           Click="@(() => MoFormCanBo(cb, laThemMoi: false))" />
                         }
                         @if (DuocQuanLyTaiKhoanCanBo)
                         {
                             @if (string.IsNullOrEmpty(cb.TenDangNhap))
                             {
-                                <RadzenButton Text="Tạo tài khoản" Icon="person_add" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
+                                <RadzenButton Class="grid-action-button" Text="Tạo tài khoản" Title="Tạo tài khoản" aria-label="Tạo tài khoản" Icon="person_add" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
                                               Click="@(() => MoTaiKhoanCanBoAsync(cb, laDoiMatKhau: false))" />
                             }
                             else
                             {
-                                <RadzenButton Text="Đổi mật khẩu" Icon="key" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Warning"
+                                <RadzenButton Class="grid-action-button" Text="Đổi mật khẩu" Title="Đổi mật khẩu" aria-label="Đổi mật khẩu" Icon="key" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Warning"
                                               Click="@(() => MoTaiKhoanCanBoAsync(cb, laDoiMatKhau: true))" />
                             }
                         }
@@ -179,11 +163,10 @@
         <RadzenDataGrid Data="@dsTrungDoi" TItem="TrungDoi" Density="Density.Compact">
             <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
             <Columns>
-                <RadzenDataGridColumn TItem="TrungDoi" Property="MaTrungDoi" Title="Mã" Width="85px" />
-                <RadzenDataGridColumn TItem="TrungDoi" Title="Trung đội & Khóa" MinWidth="150px">
+                <RadzenDataGridColumn TItem="TrungDoi" Title="Trung đội & Khóa" MinWidth="100px">
                     <Template Context="td">
-                        <strong>@td.MaTrungDoi</strong> (@td.TenKhoaHoc)
-                        <div style="font-size:11.5px;color:var(--ink-muted)">Năm học: @td.CacNamHoc</div>
+                        <strong>@td.MaTrungDoi</strong>
+                        <div style="font-size:11.5px;color:var(--ink-muted)">Khóa @td.TenKhoaHoc</div>
                     </Template>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="TrungDoi" Property="TenGVCN" Title="GVCN phụ trách" Width="155px" />
@@ -192,9 +175,9 @@
                 </RadzenDataGridColumn>
                 @if (Phien.LaCanBoHoacAdmin)
                 {
-                    <RadzenDataGridColumn TItem="TrungDoi" Title="Sửa" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="70px">
+                    <RadzenDataGridColumn TItem="TrungDoi" Title="Sửa" Width="70px">
                         <Template Context="td">
-                            <RadzenButton Icon="edit" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                            <RadzenButton Class="grid-action-button" Icon="edit" Text="Chỉnh sửa" Title="Chỉnh sửa" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                           Click="@(() => MoFormTrungDoi(td, false))" />
                         </Template>
                     </RadzenDataGridColumn>
@@ -229,7 +212,7 @@
         <RadzenDataGrid Data="@dsTieuDoi" TItem="TieuDoi" AllowPaging="true" PageSize="8" Density="Density.Compact">
             <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
             <Columns>
-                <RadzenDataGridColumn TItem="TieuDoi" Property="MaTrungDoi" Title="Thuộc Trung đội" />
+                <RadzenDataGridColumn TItem="TieuDoi" Property="MaTrungDoi" Title="Trung đội" />
                 <RadzenDataGridColumn TItem="TieuDoi" Property="MaTieuDoiHienThi" Title="Tiểu đội" Width="150px" />
                 <RadzenDataGridColumn TItem="TieuDoi" Title="Quân số" Width="95px">
                     <Template Context="a"><span class="num"><strong>@a.QuanSo</strong> học viên</span></Template>
@@ -246,7 +229,7 @@
     private sealed record MucChon(string Ma, string Ten);
     private readonly List<MucChon> dsLoaiCanBo =
     [
-        new(CapQuyenHangSo.GVCN, "Giáo viên chủ nhiệm (GVCN)"),
+        new(CapQuyenHangSo.GVCN, "Chủ nhiệm trung đội"),
         new(CapQuyenHangSo.LanhDaoPQLHV, "Lãnh đạo Phòng Quản lý học viên")
     ];
 
