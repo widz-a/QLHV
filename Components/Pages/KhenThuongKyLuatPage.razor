@@ -81,6 +81,7 @@
     </div>
 
     <RadzenDataGrid Data="@danhSach" TItem="KhenThuongKyLuat" AllowPaging="true" PageSize="10" Density="Density.Compact">
+        <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
         <Columns>
             <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Ngày QĐ" Width="105px">
                 <Template Context="k"><span class="num">@k.NgayQuyetDinh.ToString("dd/MM/yyyy")</span></Template>
@@ -112,12 +113,12 @@
             <RadzenDataGridColumn TItem="KhenThuongKyLuat" Property="NoiDung" Title="Nội dung / Lý do" />
             @if (Phien.LaCanBoHoacAdmin)
             {
-                <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Thao tác" Width="105px">
+                <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Thao tác" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="105px">
                     <Template Context="k">
                         <div style="display:flex;gap:5px">
-                            <RadzenButton Icon="edit" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                            <RadzenButton Icon="edit" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                           Click="@(() => { form = k; moForm = true; })" />
-                            <RadzenButton Icon="delete" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                            <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                           Click="@(() => Xoa(k.MaHoSo))" />
                         </div>
                     </Template>

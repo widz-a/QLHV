@@ -15,6 +15,12 @@
     </div>
 </div>
 
+<ol class="workflow-steps" aria-label="Ba cấp xét điểm rèn luyện">
+    <li><span>1</span> AT/AP xét tiểu đội</li>
+    <li><span>2</span> BT/BP xét trung đội</li>
+    <li><span>3</span> GVCN xác nhận</li>
+</ol>
+
 <RadzenTabs RenderMode="TabRenderMode.Client">
     <Tabs>
         <RadzenTabsItem Text="1. Xét duyệt Rèn luyện Hàng tháng (AT/AP → BT/BP → GVCN)" Icon="rule">
@@ -40,6 +46,7 @@
             </div>
 
             <RadzenDataGrid Data="@dsThang" TItem="DiemRenLuyenThang" Density="Density.Compact">
+                <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                 <Columns>
                     <RadzenDataGridColumn TItem="DiemRenLuyenThang" Title="Học viên & Đơn vị" MinWidth="175px">
                         <Template Context="r">
@@ -55,7 +62,7 @@
                                 <div style="display:flex;gap:5px;align-items:center">
                                     <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemTieuDoiDeXuat" Min="0" Max="10" Step="0.1" Format="0.00" Style="width:76px" />
                                     <RadzenTextBox @bind-Value="r.NhanXetTieuDoi" Placeholder="Nhận xét A" Style="flex:1" />
-                                    <RadzenButton Icon="send" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                                    <RadzenButton Icon="send" aria-label="Gửi" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                                   Title="AT/AP trình lên BT/BP"
                                                   Click="@(() => LuuCapRenLuyen(r, "TieuDoi"))" />
                                 </div>
@@ -75,7 +82,7 @@
                                 <div style="display:flex;gap:5px;align-items:center">
                                     <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemTrungDoiXet" Min="0" Max="10" Step="0.1" Format="0.00" Style="width:76px" />
                                     <RadzenTextBox @bind-Value="r.NhanXetTrungDoi" Placeholder="Ý kiến B" Style="flex:1" />
-                                    <RadzenButton Icon="forward_to_inbox" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Warning"
+                                    <RadzenButton Icon="forward_to_inbox" aria-label="Chuyển tờ trình" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Warning"
                                                   Title="BT/BP trình GVCN"
                                                   Click="@(() => LuuCapRenLuyen(r, "TrungDoi"))" />
                                 </div>
@@ -95,7 +102,7 @@
                                 <div style="display:flex;gap:5px;align-items:center">
                                     <RadzenNumeric TValue="decimal?" @bind-Value="r.DiemGVCNXacNhan" Min="0" Max="10" Step="0.1" Format="0.00" Style="width:76px" />
                                     <RadzenTextBox @bind-Value="r.NhanXetGVCN" Placeholder="GVCN chốt" Style="flex:1" />
-                                    <RadzenButton Icon="verified" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
+                                    <RadzenButton Icon="verified" aria-label="Xác nhận" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
                                                   Title="GVCN xác nhận chính thức"
                                                   Click="@(() => LuuCapRenLuyen(r, "GVCN"))" />
                                 </div>
@@ -145,6 +152,7 @@
             </div>
 
             <RadzenDataGrid Data="@dsTongHop" TItem="TongHopRenLuyenHocVien" Density="Density.Compact">
+                <EmptyTemplate><TrangThaiLuoiRong /></EmptyTemplate>
                 <Columns>
                     <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Property="MaHocVien" Title="Mã HV" Width="100px" />
                     <RadzenDataGridColumn TItem="TongHopRenLuyenHocVien" Property="HoVaTen" Title="Họ và tên" MinWidth="170px" />

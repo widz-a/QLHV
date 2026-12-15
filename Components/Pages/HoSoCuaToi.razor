@@ -1,0 +1,528 @@
+@page "/ho-so-cua-toi"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject PhienNguoiDungService PhienService
+@inject HoSoCaNhanRepository HoSoRepo
+@inject HoSoDonViRepository DonViRepo
+@inject TaiKhoanRepository TaiKhoanRepo
+@inject AnhDaiDienService AnhService
+@inject IJSRuntime JS
+@inject NotificationService NotifSvc
+
+<PageTitle>Hồ sơ của tôi</PageTitle>
+<NavigationLock ConfirmExternalNavigation="@CoThayDoi" OnBeforeInternalNavigation="XacNhanRoiTrang" />
+<div class="profile-page">
+    <nav class="profile-breadcrumb" aria-label="Đường dẫn">
+        <a href="/">Tổng quan</a><span aria-hidden="true">/</span><span aria-current="page">Hồ sơ của tôi</span>
+    </nav>
+    <div class="page-masthead">
+        <div>
+            <span class="page-kicker chip">Tài khoản</span>
+            <h1 class="page-title">Hồ sơ của tôi</h1>
+            <p class="page-subtitle">Quản lý thông tin cá nhân, bảo mật và tùy chọn giao diện.</p>
+        </div>
+        <a class="profile-back" href="/">← Quay lại Tổng quan</a>
+    </div>
+
+    @if (phien is null || banGoc is null || editContext is null)
+    {
+        <section class="panel-box"><p>Không tìm thấy hồ sơ của tài khoản hiện tại.</p></section>
+    }
+    else
+    {
+        <div class="profile-layout">
+            <aside class="panel-box profile-identity" aria-labelledby="profile-identity-title">
+                <h2 id="profile-identity-title">Thẻ nhận diện</h2>
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar">
+                        @if (AvatarHienThi is { } avatar)
+                        {
+                            <img src="@avatar" alt="Ảnh đại diện" style="@(preview is null ? null : CropStyle)" />
+                        }
+                        else
+                        {
+                            <span aria-label="Ảnh đại diện mặc định">@ChuCai(model.HoTen)</span>
+                        }
+                    </div>
+                    <button type="button" class="profile-camera" aria-label="Đổi ảnh đại diện" title="Đổi ảnh đại diện" @onclick="() => ChonTab(0)">
+                        <RadzenIcon Icon="photo_camera" />
+                    </button>
+                </div>
+                <h3>@model.HoTen</h3>
+                <p class="tag-badge tag-petrol">@CapQuyenHangSo.TenHienThi(phien.CapQuyen)</p>
+                <dl class="profile-data">
+                    <dt>Đơn vị</dt><dd>@(canBo?.DonVi ?? hocVien?.MaTrungDoi ?? "Phòng Quản lý học viên")</dd>
+                    <dt>Chức vụ</dt><dd>@(canBo?.ChucVuCongTac ?? hocVien?.TenChucVu ?? (phien.LaHocVien ? "Học viên" : CapQuyenHangSo.TenHienThi(phien.CapQuyen)))</dd>
+                    <dt>Mã tài khoản</dt><dd>@model.MaTaiKhoan</dd>
+                    <dt>Tên đăng nhập</dt><dd>@phien.TenDangNhap</dd>
+                    <dt>Trạng thái</dt><dd>Đang hoạt động</dd>
+                    <dt>Đăng nhập gần nhất</dt><dd>Chưa có dữ liệu</dd>
+                </dl>
+            </aside>
+
+            <section class="panel-box profile-work">
+                <nav class="profile-tabs" aria-label="Các mục hồ sơ">
+                    @for (var i = 0; i < TenTab.Length; i++)
+                    {
+                        var index = i;
+                        <button type="button" id="@($"profile-tab-{index}")" aria-current="@(tab == index ? "page" : null)"
+                                @onclick="() => ChonTab(index)">@TenTab[index]</button>
+                    }
+                </nav>
+                <EditForm @key="editContext" EditContext="@editContext" OnSubmit="@LuuAsync" FormName="HoSoCuaToi" novalidate>
+                    <DataAnnotationsValidator />
+                    <section @key="tab" class="profile-fields" aria-labelledby="@($"profile-tab-{tab}")">
+                        @switch (tab)
+                        {
+                            case 0:
+                                <div class="profile-avatar-editor">
+                                    <h2>Ảnh đại diện</h2>
+                                    <div class="profile-photo-controls">
+                                        @if (preview is not null)
+                                        {
+                                            <div class="profile-avatar profile-crop">
+                                                <img src="@preview" alt="Xem trước ảnh cắt" style="@CropStyle" />
+                                            </div>
+                                        }
+                                        <div class="field-col">
+                                            <label class="field-label" for="profile-avatar-file">Chọn ảnh JPG, PNG hoặc WebP (tối đa 2 MB)</label>
+                                            <input type="file" id="profile-avatar-file" accept="image/jpeg,image/png,image/webp" @ref="avatarInput" @onchange="ChonAnhAsync" />
+                                            @if (preview is not null)
+                                            {
+                                                <label for="profile-zoom">Thu phóng</label>
+                                                <input id="profile-zoom" type="range" min="1" max="3" step=".05" @bind="zoom" @bind:event="oninput" />
+                                                <label for="profile-x">Vị trí ngang</label>
+                                                <input id="profile-x" type="range" min="0" max="100" @bind="cropX" @bind:event="oninput" />
+                                                <label for="profile-y">Vị trí dọc</label>
+                                                <input id="profile-y" type="range" min="0" max="100" @bind="cropY" @bind:event="oninput" />
+                                            }
+                                            @if (AvatarHienThi is not null)
+                                            {
+                                                <button class="profile-secondary" type="button" @onclick="XoaAnhAsync">Xóa ảnh</button>
+                                            }
+                                            @if (loiAnh is not null) { <span class="validation-message">@loiAnh</span> }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="profile-grid">
+                                    <label>Họ và tên <ONhapHoSo @bind-Value="model.HoTen" required maxlength="100" /><ValidationMessage For="() => model.HoTen" /></label>
+                                    <label>Ngày sinh <InputDate @bind-Value="model.NgaySinh" max="@DateTime.Today.ToString("yyyy-MM-dd")" />@if (loiNgaySinh is not null) { <span class="validation-message">@loiNgaySinh</span> }</label>
+                                    <label>Giới tính <ONhapHoSo @bind-Value="model.GioiTinh" maxlength="10" /><ValidationMessage For="() => model.GioiTinh" /></label>
+                                    <label>Dân tộc <ONhapHoSo @bind-Value="model.DanToc" maxlength="40" /><ValidationMessage For="() => model.DanToc" /></label>
+                                    @if (!string.IsNullOrEmpty(model.CccdDaChe))
+                                    {
+                                        <div class="field-col">
+                                            <span class="field-label">Số căn cước công dân</span>
+                                            <div class="profile-inline">
+                                                <span>@(cccd ?? model.CccdDaChe)</span>
+                                                @if (phien.LaHocVien)
+                                                {
+                                                    <button type="button" class="profile-secondary" aria-label="@(cccd is null ? "Hiện số CCCD" : "Ẩn số CCCD")" @onclick="ChuyenCccdAsync"><RadzenIcon Icon="@(cccd is null ? "visibility" : "visibility_off")" /></button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    <label class="profile-wide">Quê quán (xã/phường, huyện/quận, tỉnh/thành)<ONhapHoSo @bind-Value="model.QueQuan" maxlength="200" /><ValidationMessage For="() => model.QueQuan" /></label>
+                                    <label class="profile-wide">Hộ khẩu thường trú (số nhà/thôn, xã/phường, huyện/quận, tỉnh/thành)<ONhapHoSo @bind-Value="model.ThuongTru" maxlength="250" /><ValidationMessage For="() => model.ThuongTru" /></label>
+                                    <button class="profile-secondary" type="button" @onclick="() => model.ThuongTru = model.QueQuan">Sao chép từ quê quán</button>
+                                    <label class="profile-wide">Nơi ở hiện nay / tạm trú<ONhapHoSo @bind-Value="model.TamTru" maxlength="250" /><ValidationMessage For="() => model.TamTru" /></label>
+                                </div>
+                                break;
+                            case 1:
+                                <h2>Đơn vị &amp; Chức vụ</h2>
+                                <span class="tag-badge tag-petrol">Do Phòng QLHV quản lý</span>
+                                <dl class="profile-data">
+                                    @if (hocVien is { } hv)
+                                    {
+                                        <dt>Mã học viên</dt><dd>@hv.MaHocVien</dd>
+                                        <dt>Chức vụ</dt><dd>@(hv.TenChucVu ?? "Học viên")</dd>
+                                        <dt>Trung đội</dt><dd>@hv.MaTrungDoi</dd>
+                                        <dt>Tiểu đội</dt><dd>@hv.MaTieuDoi</dd>
+                                        <dt>Khóa học</dt><dd>@hv.TenKhoaHoc</dd>
+                                        <dt>Đối tượng &amp; địa phương tuyển sinh</dt><dd>@hv.TenDoiTuongTuyenSinh · @hv.DiaPhuongTuyenSinh</dd>
+                                        <dt>Ngày vào ngành</dt><dd>@hv.NgayVaoNganh.ToString("dd/MM/yyyy")</dd>
+                                        <dt>GVCN phụ trách</dt><dd>@(trungDoi?.TenGVCN ?? "Chưa phân công")</dd>
+                                        <dt>Hệ số lương</dt><dd>@hv.HeSoLuong</dd>
+                                    }
+                                    else if (canBo is { } cb)
+                                    {
+                                        <dt>Mã cán bộ</dt><dd>@cb.MaCanBo</dd>
+                                        <dt>Cấp bậc</dt><dd>@cb.CapBac</dd>
+                                        <dt>Chức vụ</dt><dd>@cb.ChucVuCongTac</dd>
+                                        <dt>Đơn vị công tác</dt><dd>@cb.DonVi</dd>
+                                        <dt>Trung đội chủ nhiệm</dt><dd>@chuNhiem</dd>
+                                    }
+                                    else
+                                    {
+                                        <dt>Vai trò</dt><dd>@CapQuyenHangSo.TenHienThi(phien.CapQuyen)</dd>
+                                        @if (phien.LaAdmin) { <dt>Quyền hạn</dt><dd>Quản trị cấu hình, danh mục và tài khoản hệ thống.</dd> }
+                                    }
+                                </dl>
+                                break;
+                            case 2:
+                                <h2>Thông tin liên hệ</h2>
+                                <div class="profile-grid">
+                                    <label>Số điện thoại <ONhapHoSo type="tel" inputmode="numeric" @bind-Value="model.DienThoai" maxlength="10" /><ValidationMessage For="() => model.DienThoai" /></label>
+                                    <div class="field-col"><span class="field-label">Gmail khôi phục</span><span>@(string.IsNullOrEmpty(emailGoc) ? "Chưa cập nhật" : emailGoc)</span><button type="button" class="profile-secondary" @onclick="() => ChonTab(3)">Cập nhật trong Bảo mật</button></div>
+                                </div>
+                                <h2>Liên hệ khẩn cấp</h2>
+                                <div class="profile-grid">
+                                    <label>Họ và tên <ONhapHoSo @bind-Value="model.LienHeTen" maxlength="100" /><ValidationMessage For="() => model.LienHeTen" /></label>
+                                    <label>Quan hệ
+                                        <InputSelect @bind-Value="model.LienHeQuanHe">
+                                            <option value="">Chọn quan hệ</option>
+                                            @foreach (var qh in quanHe) { <option value="@qh.MaQuanHe">@qh.TenQuanHe</option> }
+                                        </InputSelect><ValidationMessage For="() => model.LienHeQuanHe" />
+                                    </label>
+                                    <label>Số điện thoại liên hệ <ONhapHoSo type="tel" inputmode="numeric" @bind-Value="model.LienHeDienThoai" maxlength="10" /><ValidationMessage For="() => model.LienHeDienThoai" /></label>
+                                    <label>Địa chỉ <ONhapHoSo @bind-Value="model.LienHeDiaChi" maxlength="250" /><ValidationMessage For="() => model.LienHeDiaChi" /></label>
+                                </div>
+                                @if (hocVien is not null)
+                                {
+                                    <h2>Gia đình</h2>
+                                    @if (hocVien.ThanhVienGiaDinh.Count == 0) { <TrangThaiLuoiRong /> }
+                                    else
+                                    {
+                                        <ul class="profile-family">@foreach (var thanhVien in hocVien.ThanhVienGiaDinh) { <li><strong>@thanhVien.HoVaTen</strong> · @thanhVien.TenQuanHe · @thanhVien.NamSinh</li> }</ul>
+                                    }
+                                    <a href="/hoc-vien">Xem hồ sơ lý lịch đầy đủ</a>
+                                }
+                                break;
+                            case 3:
+                                <h2>Bảo mật tài khoản</h2>
+                                <p>Gmail này được dùng để khôi phục mật khẩu qua OTP.</p>
+                                <div class="profile-grid">
+                                    <label class="profile-wide" for="profile-email">Gmail khôi phục
+                                        <input id="profile-email" type="email" autocomplete="email" maxlength="150" @bind="baoMat.Email" @bind:event="oninput" />
+                                        @if (loiEmail is not null) { <span class="validation-message">@loiEmail</span> }
+                                    </label>
+                                    <div class="field-col">
+                                        <label class="field-label" for="profile-password-current">Mật khẩu hiện tại</label>
+                                        <ONhapMatKhau Id="profile-password-current" Value="@(baoMat.MatKhauHienTai ?? string.Empty)" ValueChanged="@(v => baoMat.MatKhauHienTai = v)" Autocomplete="current-password" HienCanhBaoCapsLock="false" />
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label" for="profile-password-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                                        <ONhapMatKhau Id="profile-password-new" Value="@(baoMat.MatKhauMoi ?? string.Empty)" ValueChanged="@(v => baoMat.MatKhauMoi = v)" Autocomplete="new-password" />
+                                        @if (!string.IsNullOrEmpty(baoMat.MatKhauMoi))
+                                        {
+                                            <meter min="0" max="4" value="@DoManh" aria-label="Độ mạnh mật khẩu"></meter>
+                                            <span>@(DoManh < 2 ? "Yếu" : DoManh < 4 ? "Trung bình" : "Mạnh")</span>
+                                        }
+                                        @if (loiMatKhau is not null) { <span class="validation-message">@loiMatKhau</span> }
+                                    </div>
+                                    <div class="field-col">
+                                        <label class="field-label" for="profile-password-confirm">Xác nhận mật khẩu mới</label>
+                                        <ONhapMatKhau Id="profile-password-confirm" Value="@(baoMat.XacNhanMatKhau ?? string.Empty)" ValueChanged="@(v => baoMat.XacNhanMatKhau = v)" Autocomplete="new-password" HienCanhBaoCapsLock="false" />
+                                        @if (loiXacNhan is not null) { <span class="validation-message">@loiXacNhan</span> }
+                                    </div>
+                                </div>
+                                break;
+                            case 4:
+                                <h2>Giao diện &amp; Thông báo</h2>
+                                <div class="profile-grid">
+                                    <label>Chế độ hiển thị
+                                        <select @bind="tuyChon.Theme">
+                                            <option value="auto">Tự động theo giờ</option>
+                                            <option value="day">Ban ngày</option>
+                                            <option value="night">Ca trực đêm</option>
+                                        </select>
+                                    </label>
+                                    <label>Cỡ chữ
+                                        <select @bind="tuyChon.Font"><option value="normal">Vừa</option><option value="large">Lớn</option></select>
+                                    </label>
+                                    <label class="profile-check"><input type="checkbox" @bind="tuyChon.Reduce" /> Giảm hiệu ứng chuyển động</label>
+                                </div>
+                                <p>Tùy chọn hiển thị được lưu trên trình duyệt này. @(tuyChon.SystemReduce ? "Thiết bị đang bật chế độ giảm chuyển động." : "")</p>
+                                break;
+                            case 5:
+                                <h2>Hoạt động</h2>
+                                @if (banGoc.CapNhatLuc is { } capNhat)
+                                {
+                                    <p><strong>@DateTime.SpecifyKind(capNhat, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")</strong> · Bạn đã cập nhật hồ sơ cá nhân.</p>
+                                }
+                                else
+                                {
+                                    <TrangThaiLuoiRong />
+                                }
+                                break;
+                        }
+                    </section>
+                    @if (loiLuu is not null)
+                    {
+                        <p class="validation-message" role="alert">@loiLuu</p>
+                    }
+                    <footer class="profile-save">
+                        <span role="status">@(CoThayDoi ? "Chưa lưu" : "Đã lưu")</span>
+                        <button class="profile-secondary" type="button" disabled="@(!CoThayDoi || dangLuu)" @onclick="HuyAsync">Hủy</button>
+                        <button class="profile-primary" type="submit" disabled="@(!CoThayDoi || dangLuu)">@(dangLuu ? "Đang lưu…" : "Lưu thay đổi")</button>
+                    </footer>
+                </EditForm>
+            </section>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "tab")] public string? TabYeuCau { get; set; }
+    [CascadingParameter(Name = "LamMoiHoSoCaNhan")] public Action? LamMoiHoSo { get; set; }
+
+    private static readonly string[] TenTab =
+        ["Thông tin cá nhân", "Đơn vị & Chức vụ", "Liên hệ & Gia đình", "Bảo mật", "Giao diện & Thông báo", "Hoạt động"];
+    private ThongTinPhienDangNhap? phien;
+    private HoSoCaNhan model = new();
+    private HoSoCaNhan? banGoc;
+    private EditContext? editContext;
+    private HocVien? hocVien;
+    private CanBoPQLHV? canBo;
+    private TrungDoi? trungDoi;
+    private List<DanhMucQuanHeGiaDinh> quanHe = [];
+    private string chuNhiem = "Chưa phân công";
+    private string? cccd;
+    private string? preview;
+    private string? loiAnh, loiNgaySinh, loiEmail, loiMatKhau, loiXacNhan, loiLuu;
+    private bool doiAnh, dangLuu, taiXongTuyChon;
+    private ElementReference avatarInput;
+    private double zoom = 1;
+    private int cropX = 50, cropY = 50, tab;
+    private string emailGoc = "";
+    private string? tabTruoc;
+    private YeuCauCapNhatTaiKhoanCaNhan baoMat = new();
+    private TuyChon tuyChon = new(), tuyChonGoc = new();
+
+    private sealed record KetQuaApiJs(bool Ok, string ThongBao);
+    private sealed record AnhXemTruoc(string? Url, string? Error);
+    private sealed record TuyChon
+    {
+        public string Theme { get; set; } = "auto";
+        public string Font { get; set; } = "normal";
+        public bool Reduce { get; set; }
+        public bool SystemReduce { get; set; }
+    }
+
+    private static string ChuCai(string hoTen) => string.Concat(hoTen.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2).Select(tu => char.ToUpperInvariant(tu[0])));
+    private string? AvatarHienThi => doiAnh ? preview : AnhDaiDienService.Url(model.AnhDaiDien);
+    private string CropStyle => FormattableString.Invariant($"object-position:{cropX}% {cropY}%;transform-origin:{cropX}% {cropY}%;transform:scale({zoom:0.##})");
+    private bool HoSoThayDoi => banGoc is not null && (doiAnh ||
+        System.Text.Json.JsonSerializer.Serialize(model) != System.Text.Json.JsonSerializer.Serialize(banGoc));
+    private bool BaoMatThayDoi => baoMat.Email != emailGoc || !string.IsNullOrEmpty(baoMat.MatKhauHienTai) ||
+        !string.IsNullOrEmpty(baoMat.MatKhauMoi) || !string.IsNullOrEmpty(baoMat.XacNhanMatKhau);
+    private bool TuyChonThayDoi => taiXongTuyChon && tuyChon != tuyChonGoc;
+    private bool CoThayDoi => HoSoThayDoi || BaoMatThayDoi || TuyChonThayDoi;
+    private int DoManh => baoMat.MatKhauMoi is { } mk ?
+        (mk.Length >= 6 ? 1 : 0) + (mk.Length >= 10 ? 1 : 0) +
+        (mk.Any(char.IsUpper) && mk.Any(char.IsLower) ? 1 : 0) +
+        (mk.Any(char.IsDigit) && mk.Any(c => !char.IsLetterOrDigit(c)) ? 1 : 0) : 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        phien = await PhienService.LayPhienHienTaiAsync();
+        if (phien is null) return;
+        banGoc = HoSoRepo.Doc(phien.TenDangNhap);
+        if (banGoc is null) return;
+        DatLaiModel();
+        emailGoc = TaiKhoanRepo.LayEmailTheoTenDangNhap(phien.TenDangNhap) ?? "";
+        baoMat = new() { Email = emailGoc };
+        quanHe = DonViRepo.LayDanhMucQuanHe();
+        if (phien.MaHocVien is { } maHocVien)
+        {
+            hocVien = DonViRepo.LayChiTietHocVien(maHocVien);
+            if (hocVien is not null)
+                trungDoi = DonViRepo.LayDanhSachTrungDoi().FirstOrDefault(td => td.MaTrungDoi == hocVien.MaTrungDoi);
+        }
+        if (phien.MaCanBo is { } maCanBo)
+        {
+            canBo = DonViRepo.LayDanhSachCanBo().FirstOrDefault(cb => cb.MaCanBo == maCanBo);
+            var danhSach = DonViRepo.LayDanhSachTrungDoi().Where(td => td.MaGVCN == maCanBo).Select(td => td.MaTrungDoi);
+            var ma = string.Join(", ", danhSach);
+            if (ma.Length > 0) chuNhiem = ma;
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (tabTruoc == TabYeuCau) return;
+        tabTruoc = TabYeuCau;
+        ChonTab(TabYeuCau == "bao-mat" ? 3 : 0);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || phien is null) return;
+        tuyChon = await JS.InvokeAsync<TuyChon>("qlhvProfile.preferences");
+        tuyChonGoc = tuyChon with { };
+        taiXongTuyChon = true;
+        StateHasChanged();
+    }
+
+    private void ChonTab(int index)
+    {
+        tab = index;
+        cccd = null;
+    }
+
+    private void DatLaiModel()
+    {
+        if (banGoc is null) return;
+        model = System.Text.Json.JsonSerializer.Deserialize<HoSoCaNhan>(System.Text.Json.JsonSerializer.Serialize(banGoc))!;
+        editContext = new EditContext(model);
+    }
+
+    private async Task ChuyenCccdAsync()
+    {
+        if (cccd is not null) { cccd = null; return; }
+        var hienTai = await PhienService.LayPhienHienTaiAsync();
+        if (hienTai?.LaHocVien == true)
+            cccd = HoSoRepo.XemCccdCuaToi(hienTai.TenDangNhap);
+    }
+
+    private async Task ChonAnhAsync()
+    {
+        var ketQua = await JS.InvokeAsync<AnhXemTruoc>("qlhvProfile.previewAvatar", avatarInput);
+        loiAnh = ketQua.Error;
+        if (ketQua.Url is null) return;
+        preview = ketQua.Url;
+        doiAnh = true;
+        zoom = 1;
+        cropX = cropY = 50;
+    }
+
+    private async Task XoaAnhAsync()
+    {
+        await JS.InvokeVoidAsync("qlhvProfile.clearAvatar");
+        preview = loiAnh = null;
+        doiAnh = banGoc?.AnhDaiDien is not null;
+    }
+
+    private async Task HuyAsync()
+    {
+        await JS.InvokeVoidAsync("qlhvProfile.clearAvatar");
+        preview = cccd = null;
+        doiAnh = false;
+        loiAnh = loiNgaySinh = loiEmail = loiMatKhau = loiXacNhan = loiLuu = null;
+        baoMat = new() { Email = emailGoc };
+        tuyChon = tuyChonGoc with { };
+        DatLaiModel();
+    }
+
+    private async Task XacNhanRoiTrang(LocationChangingContext context)
+    {
+        if (!CoThayDoi) return;
+        if (!await JS.InvokeAsync<bool>("qlhvProfile.confirmLeave"))
+            context.PreventNavigation();
+        else
+            await JS.InvokeVoidAsync("qlhvProfile.clearAvatar");
+    }
+
+    private bool KiemTraBaoMat()
+    {
+        loiEmail = loiMatKhau = loiXacNhan = null;
+        if (!TaiKhoanRepository.LaEmailHopLe(baoMat.Email, out _))
+            loiEmail = "Vui lòng nhập Gmail hợp lệ.";
+        bool doiMatKhau = !string.IsNullOrEmpty(baoMat.MatKhauMoi) || !string.IsNullOrEmpty(baoMat.XacNhanMatKhau) ||
+            !string.IsNullOrEmpty(baoMat.MatKhauHienTai);
+        if (doiMatKhau)
+        {
+            if (!TaiKhoanRepository.LaMatKhauManh(baoMat.MatKhauMoi, out var thongBao)) loiMatKhau = thongBao;
+            if (baoMat.MatKhauMoi != baoMat.XacNhanMatKhau) loiXacNhan = "Hai mật khẩu mới chưa trùng khớp.";
+        }
+        return loiEmail is null && loiMatKhau is null && loiXacNhan is null;
+    }
+
+    private async Task LuuAsync()
+    {
+        if (dangLuu || !CoThayDoi || editContext is null) return;
+        loiLuu = loiNgaySinh = null;
+        if (HoSoThayDoi)
+        {
+            if (model.NgaySinh?.Date > DateTime.Today)
+                loiNgaySinh = "Ngày sinh không được ở tương lai.";
+            else if (hocVien is not null && model.NgaySinh is null)
+                loiNgaySinh = "Vui lòng nhập ngày sinh.";
+            var hopLe = editContext.Validate();
+            if (!hopLe || loiNgaySinh is not null)
+            {
+                bool lienHe = editContext.GetValidationMessages(new FieldIdentifier(model, nameof(model.DienThoai))).Any() ||
+                    editContext.GetValidationMessages(new FieldIdentifier(model, nameof(model.LienHeDienThoai))).Any();
+                ChonTab(loiNgaySinh is null && lienHe ? 2 : 0);
+                return;
+            }
+        }
+        if (BaoMatThayDoi && !KiemTraBaoMat()) { ChonTab(3); return; }
+
+        dangLuu = true;
+        string? anhMoi = null;
+        try
+        {
+            var hienTai = await PhienService.LayPhienHienTaiAsync();
+            if (hienTai is null || hienTai.TenDangNhap != phien?.TenDangNhap)
+            {
+                loiLuu = "Phiên đăng nhập không còn hiệu lực.";
+                return;
+            }
+
+            if (HoSoThayDoi)
+            {
+                if (doiAnh && preview is not null)
+                {
+                    await using var jsStream = await JS.InvokeAsync<IJSStreamReference>("qlhvProfile.cropAvatar", zoom, cropX, cropY);
+                    await using var stream = await jsStream.OpenReadStreamAsync(AnhDaiDienService.KichThuocToiDa);
+                    anhMoi = await AnhService.LuuAsync(stream);
+                }
+                string? anhCu = HoSoRepo.Luu(hienTai.TenDangNhap, model, doiAnh, anhMoi);
+                if (doiAnh)
+                {
+                    AnhService.Xoa(anhCu);
+                    anhMoi = null;
+                    NotifSvc.Notify(NotificationSeverity.Success, "Hồ sơ cá nhân", "Đã cập nhật ảnh đại diện.");
+                }
+                banGoc = HoSoRepo.Doc(hienTai.TenDangNhap);
+                DatLaiModel();
+                doiAnh = false;
+                preview = loiAnh = null;
+                await JS.InvokeVoidAsync("qlhvProfile.clearAvatar");
+                LamMoiHoSo?.Invoke();
+                NotifSvc.Notify(NotificationSeverity.Success, "Hồ sơ cá nhân", "Đã lưu hồ sơ.");
+            }
+
+            if (BaoMatThayDoi)
+            {
+                var ketQua = await JS.InvokeAsync<KetQuaApiJs>("candAuth.goiApiPost", "/api/auth/tai-khoan-ca-nhan", baoMat);
+                if (!ketQua.Ok)
+                {
+                    loiLuu = ketQua.ThongBao;
+                    ChonTab(3);
+                    return;
+                }
+                emailGoc = baoMat.Email.Trim().ToLowerInvariant();
+                baoMat = new() { Email = emailGoc };
+                phien!.Email = emailGoc;
+                NotifSvc.Notify(NotificationSeverity.Success, "Bảo mật", ketQua.ThongBao);
+            }
+
+            if (TuyChonThayDoi)
+            {
+                await JS.InvokeVoidAsync("qlhvProfile.savePreferences", tuyChon.Theme, tuyChon.Font, tuyChon.Reduce);
+                tuyChonGoc = tuyChon with { };
+                NotifSvc.Notify(NotificationSeverity.Success, "Giao diện", "Đã lưu tùy chọn hiển thị.");
+            }
+        }
+        catch (System.ComponentModel.DataAnnotations.ValidationException ex)
+        {
+            loiLuu = ex.Message;
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 51002)
+        {
+            loiLuu = "Vui lòng điền đủ ngày sinh, giới tính và dân tộc của học viên.";
+            ChonTab(0);
+        }
+        catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or IOException or JSException)
+        {
+            loiLuu = "Chưa thể lưu thay đổi. Vui lòng thử lại.";
+        }
+        finally
+        {
+            AnhService.Xoa(anhMoi);
+            dangLuu = false;
+        }
+    }
+}

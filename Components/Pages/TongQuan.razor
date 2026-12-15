@@ -1,189 +1,242 @@
 @page "/"
 @inject QuanSoDieuHanhRepository QuanSoRepo
+@inject HoSoDonViRepository HoSoRepo
 @inject NavigationManager Nav
+@inject NotificationService NotifSvc
 
 <PageTitle>Tổng quan điều hành — @CauHinh.TenTruong</PageTitle>
 
-<div class="page-masthead">
-    <div>
-        <div class="page-kicker">@CauHinh.TenPhongQuanLy • Bảng chỉ huy trực ban</div>
-        <h1 class="page-title">Tổng quan Quản lý Học viên & Quân số</h1>
-        <p class="page-subtitle">
-            Theo dõi quân số thực tế, tiến độ xét điểm rèn luyện 3 cấp và tờ trình nghỉ tranh thủ trong ngày.
-        </p>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <RadzenButton Text="Điểm danh quân số" Icon="fact_check" ButtonStyle="ButtonStyle.Secondary" Click="@(() => Nav.NavigateTo("/diem-danh"))" />
-        <RadzenButton Text="Hồ sơ học viên" Icon="badge" ButtonStyle="ButtonStyle.Primary" Click="@(() => Nav.NavigateTo("/hoc-vien"))" />
-    </div>
-</div>
+<div class="overview-command">
+    <div class="overview-primary">
+        <section class="overview-lead" aria-labelledby="overview-title">
+            <span class="chip">Bảng chỉ huy trực ban</span>
+            <h1 id="overview-title" class="overview-title">Quản lý Học viên<br />&amp; Quân số</h1>
+            <p>Theo dõi quân số thực tế, tiến độ xét điểm rèn luyện 3 cấp và tờ trình nghỉ tranh thủ trong ngày của Phòng Quản lý Học viên.</p>
+            <div class="overview-actions">
+                <RadzenButton Text="Điểm danh quân số" Icon="fact_check" ButtonStyle="ButtonStyle.Secondary" Click="@(() => Nav.NavigateTo("/diem-danh"))" />
+                <RadzenButton Text="Hồ sơ học viên" Icon="badge" ButtonStyle="ButtonStyle.Primary" Click="@(() => Nav.NavigateTo("/hoc-vien"))" />
+            </div>
+            <ChuyenCheDo MoTa="true" />
+        </section>
 
-<div class="kpi-grid">
-    <div class="kpi-tile oxblood">
-        <div class="kpi-label">Tổng quân số học viên</div>
-        <div class="kpi-value">@thongKe.TongHocVien</div>
-        <div class="kpi-note">Biên chế tại @thongKe.TongTrungDoi trung đội</div>
-    </div>
-    <div class="kpi-tile petrol">
-        <div class="kpi-label">Cán bộ Phòng QLHV</div>
-        <div class="kpi-value">@thongKe.TongCanBoPQLHV</div>
-        <div class="kpi-note">Lãnh đạo PQLHV & GVCN</div>
-    </div>
-    <div class="kpi-tile amber">
-        <div class="kpi-label">Nghỉ tranh thủ chờ duyệt</div>
-        <div class="kpi-value">@thongKe.DonNghiTranhThuChoDuyet</div>
-        <div class="kpi-note">Đã giải quyết hôm nay: @thongKe.NghiTranhThuHomNay</div>
-    </div>
-    <div class="kpi-tile crimson">
-        <div class="kpi-label">Phiếu rèn luyện chờ xét</div>
-        <div class="kpi-value">@thongKe.PhieuRenLuyenChoXet</div>
-        <div class="kpi-note">Quy trình AT/AP → BT/BP → GVCN</div>
-    </div>
-    <div class="kpi-tile petrol">
-        <div class="kpi-label">Khen thưởng / Kỷ luật</div>
-        <div class="kpi-value">@thongKe.SoKhenThuong / @thongKe.SoKyLuat</div>
-        <div class="kpi-note">Quyết định đã lưu hồ sơ</div>
-    </div>
-</div>
-
-<div class="form-grid-2">
-    <section class="panel-box crimson">
-        <div class="panel-head">
-            <h2 class="panel-title">
+        <div class="overview-metrics">
+            <div class="kpi kpi-tile" data-ui-reveal>
+                <RadzenIcon Icon="groups" />
+                <div class="kpi-value">@thongKe.TongHocVien</div>
+                <div class="metric-label">Tổng quân số học viên</div>
+            </div>
+            <div class="kpi kpi-tile" data-ui-reveal>
+                <RadzenIcon Icon="badge" />
+                <div class="kpi-value">@thongKe.TongCanBoPQLHV</div>
+                <div class="metric-label">Cán bộ Phòng QLHV</div>
+            </div>
+            <div class="kpi kpi-tile" data-ui-reveal>
                 <RadzenIcon Icon="assignment_late" />
-                <span>Tờ trình Nghỉ tranh thủ chờ giải quyết</span>
-            </h2>
-            <RadzenButton Text="Mở phân hệ" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Nav.NavigateTo("/nghi-tranh-thu"))" />
+                <div class="kpi-value">@thongKe.DonNghiTranhThuChoDuyet</div>
+                <div class="metric-label">Nghỉ tranh thủ chờ duyệt</div>
+            </div>
+            <div class="kpi kpi-tile" data-ui-reveal>
+                <RadzenIcon Icon="rule" />
+                <div class="kpi-value">@thongKe.PhieuRenLuyenChoXet</div>
+                <div class="metric-label">Phiếu rèn luyện chờ xét</div>
+            </div>
+            <div class="kpi kpi-tile" data-ui-reveal>
+                <RadzenIcon Icon="workspace_premium" />
+                <div class="kpi-value">@thongKe.SoKhenThuong / @thongKe.SoKyLuat</div>
+                <div class="metric-label">Khen thưởng / Kỷ luật</div>
+            </div>
         </div>
 
-        @if (thongKe.DonNghiCanGiaiQuyet.Count == 0)
+        @if (xepLoai.Count > 0)
         {
-            <p style="color:var(--ink-muted);margin:6px 0">Không có tờ trình nghỉ tranh thủ nào đang tồn đọng.</p>
-        }
-        else
-        {
-            <RadzenDataGrid Data="@thongKe.DonNghiCanGiaiQuyet" TItem="NghiTranhThu" Density="Density.Compact">
-                <Columns>
-                    <RadzenDataGridColumn TItem="NghiTranhThu" Property="MaNghiTranhThu" Title="Mã đơn" Width="135px" />
-                    <RadzenDataGridColumn TItem="NghiTranhThu" Property="HoVaTen" Title="Học viên" />
-                    <RadzenDataGridColumn TItem="NghiTranhThu" Property="MaTrungDoi" Title="Đơn vị" Width="85px" />
-                    <RadzenDataGridColumn TItem="NghiTranhThu" Title="Thời gian" Width="135px">
-                        <Template Context="d">
-                            <span class="num">@d.NgayNghi.ToString("dd/MM") (@d.TuGio.ToString(@"hh\:mm")-@d.DenGio.ToString(@"hh\:mm"))</span>
-                        </Template>
-                    </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="NghiTranhThu" Title="Bước chờ" Width="130px">
-                        <Template Context="d">
-                            @if (d.TrangThai == "ChoGVCNDuyet")
-                            {
-                                <span class="tag-badge tag-amber">Chờ GVCN xét</span>
-                            }
-                            else
-                            {
-                                <span class="tag-badge tag-crimson">Trình LĐ PQLHV</span>
-                            }
-                        </Template>
-                    </RadzenDataGridColumn>
-                </Columns>
-            </RadzenDataGrid>
-        }
-    </section>
-
-    <section class="panel-box">
-        <div class="panel-head">
-            <h2 class="panel-title">
-                <RadzenIcon Icon="military_tech" />
-                <span>Phân bố Xếp loại Rèn luyện Toàn khóa</span>
-            </h2>
-            <RadzenButton Text="Bảng tổng hợp" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Nav.NavigateTo("/diem-ren-luyen"))" />
-        </div>
-
-        <div style="display:grid;gap:10px">
-            @foreach (var kv in thongKe.PhanBoXepLoaiRenLuyen)
-            {
-                int tyLe = thongKe.TongHocVien == 0 ? 0 : (int)Math.Round(kv.Value * 100.0 / thongKe.TongHocVien);
-                string mauThanh = kv.Key switch
-                {
-                    "Xuất sắc" => "#540B0E",
-                    "Tốt" => "#9E2A2B",
-                    "Khá" => "#335C67",
-                    "Trung bình" => "#E09F3E",
-                    _ => "#9A8F82"
-                };
-                <div>
-                    <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px">
-                        <strong style="color:var(--c-oxblood)">@kv.Key</strong>
-                        <span class="num">@kv.Value học viên (@tyLe%)</span>
+            <section class="curve" aria-labelledby="curve-title">
+                <div class="curve-heading">
+                    <h2 id="curve-title">Phân bố xếp loại rèn luyện</h2>
+                    <span aria-live="polite">@xepLoai[diemChon].Ten · @xepLoai[diemChon].SoLuong học viên (@TyLe(xepLoai[diemChon].SoLuong)%)</span>
+                    <a class="overview-detail-link" href="/diem-ren-luyen">Bảng tổng hợp</a>
+                </div>
+                <div class="curve-plot" style="@FormattableString.Invariant($"--curve-step:{100d / xepLoai.Count:0.####}%;--curve-index:{diemChon};--curve-count:{xepLoai.Count}")">
+                    <div class="curve-highlight" aria-hidden="true"></div>
+                    <svg class="curve-svg" viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="@DuongCong()" pathLength="1" vector-effect="non-scaling-stroke" />
+                        <circle cx="@ViTriX(diemChon).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
+                                cy="@ViTriY(diemChon).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" r="3" />
+                    </svg>
+                    <div class="curve-labels" role="group" aria-label="Chọn mức xếp loại">
+                        @for (int index = 0; index < xepLoai.Count; index++)
+                        {
+                            var moc = index;
+                            <button type="button" aria-pressed="@(diemChon == moc ? "true" : "false")"
+                                    title="@($"{xepLoai[moc].Ten}: {xepLoai[moc].SoLuong} học viên")"
+                                    @onclick="() => diemChon = moc">@xepLoai[moc].Ten</button>
+                        }
                     </div>
-                    <div style="height:8px;background:#ECE6D8;border-radius:2px;overflow:hidden">
-                        <div style="height:100%;width:@(tyLe)%;background:@mauThanh"></div>
+                </div>
+            </section>
+        }
+    </div>
+
+    <aside class="overview-rail" aria-label="Tình hình điều hành">
+        <section class="glass-card overview-pending">
+            <h2><RadzenIcon Icon="assignment_late" /> Tờ trình nghỉ tranh thủ chờ duyệt</h2>
+            <p class="overview-pending-total"><strong>@thongKe.DonNghiTranhThuChoDuyet</strong> đơn</p>
+            @if (thongKe.DonNghiCanGiaiQuyet.Count == 0)
+            {
+                <p>Không có tờ trình nghỉ tranh thủ nào đang chờ giải quyết.</p>
+            }
+            else
+            {
+                <ul>
+                    @foreach (var don in thongKe.DonNghiCanGiaiQuyet)
+                    {
+                        <li>
+                            <strong>@don.HoVaTen</strong>
+                            <span>@don.MaNghiTranhThu · @don.MaTrungDoi</span>
+                            <span>@(don.TrangThai == "ChoGVCNDuyet" ? "Chờ GVCN giải quyết" : "Chờ Lãnh đạo PQLHV")</span>
+                            @if (CoTheGiaiQuyet(don))
+                            {
+                                <div class="overview-review-actions">
+                                    <button type="button" @onclick="() => ChonXuLy(don, true)">@(Phien.LaGVCN ? "Trình PQLHV" : "Phê duyệt")</button>
+                                    <button type="button" @onclick="() => ChonXuLy(don, false)">Từ chối</button>
+                                </div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            @if (donDangXuLy is { } donChoXacNhan)
+            {
+                <div class="overview-review" role="group" aria-label="Xác nhận giải quyết đơn">
+                    <strong>@(dongY ? (Phien.LaGVCN ? "Trình PQLHV" : "Phê duyệt") : "Từ chối") đơn @donChoXacNhan.MaNghiTranhThu</strong>
+                    <label for="overview-review-comment">Ý kiến giải quyết</label>
+                    <textarea rows="2" id="overview-review-comment" @bind="yKien"></textarea>
+                    <div class="overview-review-actions">
+                        <button type="button" @onclick="XacNhanXuLy">Xác nhận</button>
+                        <button type="button" @onclick="() => donDangXuLy = null">Hủy</button>
                     </div>
                 </div>
             }
-        </div>
-    </section>
+            <RadzenButton Text="Mở phân hệ" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light" Click="@(() => Nav.NavigateTo("/nghi-tranh-thu"))" />
+        </section>
+
+        @foreach (var td in trungDoi)
+        {
+            <a class="glass-card overview-summary" href="/don-vi-can-bo">
+                <div>
+                    <span>Trung đội</span>
+                    <h2>@td.MaTrungDoi</h2>
+                    <span>GVCN: @(td.TenGVCN ?? "Chưa phân công")</span>
+                </div>
+                <strong class="summary-count">@td.TongQuanSo</strong>
+            </a>
+        }
+
+        <a class="glass-card overview-summary" href="/diem-danh">
+            <div>
+                <span>Phiên điểm danh gần nhất</span>
+                @if (PhienGanNhat is { } phien)
+                {
+                    <h2>@phien.ThoiGianDiemDanh.ToString("dd/MM/yyyy HH:mm")</h2>
+                    <span>@phien.MaTrungDoi · @phien.TenCaDiemDanh</span>
+                }
+                else
+                {
+                    <h2>Chưa có phiên</h2>
+                    <span>Chưa có dữ liệu điểm danh</span>
+                }
+            </div>
+            <strong class="summary-count">@(PhienGanNhat?.SoCoMat.ToString() ?? "—")</strong>
+        </a>
+        @if (thongKe.DiemDanhGanNhat.Count > 1)
+        {
+            <details class="glass-card overview-history">
+                <summary>Các phiên điểm danh gần đây</summary>
+                <ul>
+                    @foreach (var phienTruoc in thongKe.DiemDanhGanNhat)
+                    {
+                        <li>
+                            <strong>@phienTruoc.ThoiGianDiemDanh.ToString("dd/MM HH:mm") · @phienTruoc.MaTrungDoi</strong>
+                            <span>@phienTruoc.TenCaDiemDanh · @phienTruoc.SoCoMat / @phienTruoc.TongDienDiemDanh có mặt · @phienTruoc.SoNghiCoPhep phép · @phienTruoc.SoVangKhongPhep vắng</span>
+                        </li>
+                    }
+                </ul>
+            </details>
+        }
+    </aside>
 </div>
-
-<section class="panel-box amber">
-    <div class="panel-head">
-        <h2 class="panel-title">
-            <RadzenIcon Icon="fact_check" />
-            <span>Các phiên Điểm danh Quân số gần nhất</span>
-        </h2>
-        <RadzenButton Text="Tạo phiên điểm danh mới" Icon="add" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary"
-                      Click="@(() => Nav.NavigateTo("/diem-danh"))" />
-    </div>
-
-    @if (thongKe.DiemDanhGanNhat.Count == 0)
-    {
-        <p style="color:var(--ink-muted);margin:6px 0">
-            Chưa có phiên điểm danh nào được ghi nhận. Nhấn <strong>Tạo phiên điểm danh mới</strong> để kiểm tra quân số hàng ngày hoặc đột xuất.
-        </p>
-    }
-    else
-    {
-        <RadzenDataGrid Data="@thongKe.DiemDanhGanNhat" TItem="PhienDiemDanh" Density="Density.Compact">
-            <Columns>
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Thời điểm" Width="140px">
-                    <Template Context="p"><span class="num">@p.ThoiGianDiemDanh.ToString("dd/MM/yyyy HH:mm")</span></Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Property="MaTrungDoi" Title="Trung đội" Width="140px" />
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Property="TenCaDiemDanh" Title="Ca / Đợt kiểm tra" />
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Chế độ" Width="170px">
-                    <Template Context="p">
-                        @if (p.MaDotTrucNghi.HasValue)
-                        {
-                            <span class="tag-badge tag-amber">Trực lễ/cuối tuần</span>
-                        }
-                        else
-                        {
-                            <span class="tag-badge tag-petrol">@(p.LoaiDiemDanh == "DotXuat" ? "Đột xuất" : "Hàng ngày theo giờ")</span>
-                        }
-                    </Template>
-                </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Quân số (Có mặt / Có phép / Vắng)" Width="220px">
-                    <Template Context="p">
-                        <span class="num">
-                            <strong>@p.SoCoMat</strong>/@p.TongDienDiemDanh có mặt •
-                            <span style="color:var(--c-petrol)">@p.SoNghiCoPhep phép</span> •
-                            <span style="color:var(--c-crimson)">@p.SoVangKhongPhep vắng</span>
-                        </span>
-                    </Template>
-                </RadzenDataGridColumn>
-            </Columns>
-        </RadzenDataGrid>
-    }
-</section>
 
 @code {
     [CascadingParameter] public ThongTinPhienDangNhap Phien { get; set; } = new();
     [CascadingParameter] public CauHinhTruong CauHinh { get; set; } = new();
+    [CascadingParameter(Name = "LamMoiCauHinh")] public Action? LamMoiCauHinh { get; set; }
 
     private ThongKeTongQuan thongKe = new();
+    private List<TrungDoi> trungDoi = [];
+    private List<(string Ten, int SoLuong)> xepLoai = [];
+    private int diemChon;
+    private NghiTranhThu? donDangXuLy;
+    private bool dongY;
+    private string yKien = "";
+    private PhienDiemDanh? PhienGanNhat => thongKe.DiemDanhGanNhat.FirstOrDefault();
 
-    protected override void OnInitialized()
+    private double ViTriX(int i) => 500d * (i + .5) / xepLoai.Count;
+    private double ViTriY(int i)
+    {
+        int caoNhat = xepLoai.Max(moc => moc.SoLuong);
+        return caoNhat == 0 ? 82 : 82 - 62d * xepLoai[i].SoLuong / caoNhat;
+    }
+
+    private string DuongCong()
+    {
+        var duong = new System.Text.StringBuilder(FormattableString.Invariant($"M 0 {ViTriY(0):0.##}"));
+        duong.Append(FormattableString.Invariant($" H {ViTriX(0):0.##}"));
+        for (int i = 1; i < xepLoai.Count; i++)
+        {
+            double giua = (ViTriX(i - 1) + ViTriX(i)) / 2;
+            duong.Append(FormattableString.Invariant($" C {giua:0.##} {ViTriY(i - 1):0.##}, {giua:0.##} {ViTriY(i):0.##}, {ViTriX(i):0.##} {ViTriY(i):0.##}"));
+        }
+        return duong.Append(" H 500").ToString();
+    }
+
+    private int TyLe(int soLuong) => thongKe.TongHocVien == 0 ? 0 :
+        (int)Math.Round(100d * soLuong / thongKe.TongHocVien);
+
+    private bool CoTheGiaiQuyet(NghiTranhThu don) => Phien.LaGVCN
+        ? don.MaTrungDoi == Phien.MaTrungDoi && don.TrangThai == "ChoGVCNDuyet"
+        : (Phien.LaLanhDaoPQLHV || Phien.LaAdmin) && don.TrangThai is ("ChoGVCNDuyet" or "ChoPQLHVDuyet");
+
+    private void ChonXuLy(NghiTranhThu don, bool pheDuyet)
+    {
+        donDangXuLy = don;
+        dongY = pheDuyet;
+        yKien = "";
+    }
+
+    private void XacNhanXuLy()
+    {
+        if (donDangXuLy is null || !CoTheGiaiQuyet(donDangXuLy)) return;
+        var (ok, msg) = QuanSoRepo.GiaiQuyetNghiTranhThu(Phien, donDangXuLy.MaNghiTranhThu, dongY, yKien);
+        NotifSvc.Notify(ok ? NotificationSeverity.Success : NotificationSeverity.Error, "Giải quyết đơn", msg);
+        if (!ok) return;
+        donDangXuLy = null;
+        TaiThongKe();
+        LamMoiCauHinh?.Invoke();
+    }
+
+    protected override void OnInitialized() => TaiThongKe();
+
+    private void TaiThongKe()
     {
         string? locTD = Phien.LaHocVien ? Phien.MaTrungDoi : null;
         thongKe = QuanSoRepo.LayThongKeTongQuan(CauHinh.NamHocHienTai, locTD);
+        trungDoi = HoSoRepo.LayDanhSachTrungDoi()
+            .Where(td => locTD is null || td.MaTrungDoi == locTD)
+            .OrderByDescending(td => td.TongQuanSo)
+            .ThenBy(td => td.MaTrungDoi)
+            .Take(2)
+            .ToList();
+        xepLoai = thongKe.PhanBoXepLoaiRenLuyen.Select(moc => (moc.Key, moc.Value)).ToList();
+        diemChon = xepLoai.FindIndex(moc => moc.SoLuong > 0);
+        if (diemChon < 0) diemChon = 0;
     }
 }
