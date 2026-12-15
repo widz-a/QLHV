@@ -83,22 +83,22 @@ public class KhoiTaoCSDL(IConfiguration config, IWebHostEnvironment env, ILogger
             cmd.CommandText = """
                 -- 1. 16 Chức vụ học viên theo đúng chuẩn quy định
                 INSERT INTO DanhMucChucVu (MaChucVu, TenChucVu, NhomChucVu, ThuTu) VALUES
-                (N'BT', N'Trung đội trưởng (BT)', N'Trung đội / Học viện', 1),
-                (N'BP', N'Trung đội phó (BP)', N'Trung đội / Học viện', 2),
-                (N'BTCĐ', N'Bí thư chi đoàn (BTCĐ)', N'Trung đội / Học viện', 3),
-                (N'PBTCĐ', N'Phó bí thư chi đoàn (PBTCĐ)', N'Trung đội / Học viện', 4),
-                (N'BTLCĐ', N'Bí thư liên chi đoàn (BTLCĐ)', N'Trung đội / Học viện', 5),
-                (N'PBTLCĐ', N'Phó bí thư liên chi đoàn (PBTLCĐ)', N'Trung đội / Học viện', 6),
-                (N'CHTHPN', N'Chi hội trưởng hội phụ nữ (CHTHPN)', N'Trung đội / Học viện', 7),
-                (N'PCHTHPN', N'Phó chi hội trưởng hội phụ nữ (PCHTHPN)', N'Trung đội / Học viện', 8),
-                (N'UVĐHV', N'Ủy viên BCH Đoàn Học viện (UVĐHV)', N'Trung đội / Học viện', 9),
-                (N'UVHPNHV', N'Ủy viên BCH Hội phụ nữ Học viện (UVHPNHV)', N'Trung đội / Học viện', 10),
-                (N'AT', N'Tiểu đội trưởng (AT)', N'Tiểu đội / Chi bộ', 11),
-                (N'AP', N'Tiểu đội phó (AP)', N'Tiểu đội / Chi bộ', 12),
-                (N'CUVCB', N'Chi ủy viên chi bộ (CUVCB)', N'Tiểu đội / Chi bộ', 13),
-                (N'UVĐ', N'Ủy viên BCH Liên chi đoàn, Chi đoàn (UVĐ)', N'Tiểu đội / Chi bộ', 14),
-                (N'TTTPN', N'Tổ trưởng tổ phụ nữ (TTTPN)', N'Tiểu đội / Chi bộ', 15),
-                (N'PTTTPN', N'Phó tổ trưởng tổ phụ nữ (PTTTPN)', N'Tiểu đội / Chi bộ', 16);
+                (N'BT', N'Trung đội trưởng', N'Trung đội / Học viện', 1),
+                (N'BP', N'Trung đội phó', N'Trung đội / Học viện', 2),
+                (N'BTCĐ', N'Bí thư chi đoàn', N'Trung đội / Học viện', 3),
+                (N'PBTCĐ', N'Phó bí thư chi đoàn', N'Trung đội / Học viện', 4),
+                (N'BTLCĐ', N'Bí thư liên chi đoàn', N'Trung đội / Học viện', 5),
+                (N'PBTLCĐ', N'Phó bí thư liên chi đoàn', N'Trung đội / Học viện', 6),
+                (N'CHTHPN', N'Chi hội trưởng hội phụ nữ', N'Trung đội / Học viện', 7),
+                (N'PCHTHPN', N'Phó chi hội trưởng hội phụ nữ', N'Trung đội / Học viện', 8),
+                (N'UVĐHV', N'Ủy viên BCH Đoàn Học viện', N'Trung đội / Học viện', 9),
+                (N'UVHPNHV', N'Ủy viên BCH Hội phụ nữ Học viện', N'Trung đội / Học viện', 10),
+                (N'AT', N'Tiểu đội trưởng', N'Tiểu đội / Chi bộ', 11),
+                (N'AP', N'Tiểu đội phó', N'Tiểu đội / Chi bộ', 12),
+                (N'CUVCB', N'Chi ủy viên chi bộ', N'Tiểu đội / Chi bộ', 13),
+                (N'UVĐ', N'Ủy viên BCH Liên chi đoàn, Chi đoàn', N'Tiểu đội / Chi bộ', 14),
+                (N'TTTPN', N'Tổ trưởng tổ phụ nữ', N'Tiểu đội / Chi bộ', 15),
+                (N'PTTTPN', N'Phó tổ trưởng tổ phụ nữ', N'Tiểu đội / Chi bộ', 16);
 
                 -- 2. Danh mục mối quan hệ gia đình
                 INSERT INTO DanhMucQuanHeGiaDinh (MaQuanHe, TenQuanHe, ThuTu) VALUES

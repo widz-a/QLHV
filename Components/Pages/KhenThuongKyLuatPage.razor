@@ -113,12 +113,12 @@
             <RadzenDataGridColumn TItem="KhenThuongKyLuat" Property="NoiDung" Title="Nội dung / Lý do" />
             @if (Phien.LaCanBoHoacAdmin)
             {
-                <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Thao tác" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="105px">
+                <RadzenDataGridColumn TItem="KhenThuongKyLuat" Title="Thao tác" Width="105px">
                     <Template Context="k">
                         <div style="display:flex;gap:5px">
-                            <RadzenButton Icon="edit" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
+                            <RadzenButton Class="grid-action-button" Icon="edit" Text="Chỉnh sửa" Title="Chỉnh sửa" aria-label="Chỉnh sửa" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Secondary"
                                           Click="@(() => { form = k; moForm = true; })" />
-                            <RadzenButton Icon="delete" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
+                            <RadzenButton Class="grid-action-button" Icon="delete" Text="Xóa mục" Title="Xóa mục" aria-label="Xóa mục" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Danger"
                                           Click="@(() => Xoa(k.MaHoSo))" />
                         </div>
                     </Template>

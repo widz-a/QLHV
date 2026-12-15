@@ -11,9 +11,6 @@
     <div>
         <div class="page-kicker">Quản lý hồ sơ lý lịch • Gia đình • Quân trang • Tài khoản</div>
         <h1 class="page-title">Danh sách & Hồ sơ Học viên</h1>
-        <p class="page-subtitle">
-            Cán bộ trung đội (BT, BP) vẫn thuộc biên chế tiểu đội. Cấp trên cấp tài khoản hoặc đổi mật khẩu trực tiếp trên từng dòng học viên.
-        </p>
     </div>
     @if (Phien.LaCanBoHoacAdmin)
     {
@@ -53,7 +50,7 @@
                     <div style="font-size:11.5px;color:var(--ink-muted)">@hv.GioiTinh • @hv.NgaySinh.ToString("dd/MM/yyyy") • @hv.DanToc</div>
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="HocVien" Title="Đơn vị biên chế" Width="155px">
+            <RadzenDataGridColumn TItem="HocVien" Title="Đơn vị" Width="100px">
                 <Template Context="hv">
                     <div><strong>@hv.MaTrungDoi</strong></div>
                     <div style="font-size:12px;color:var(--c-petrol)">@hv.MaTieuDoiHienThi</div>
@@ -67,19 +64,19 @@
                     }
                     else
                     {
-                        <span class="tag-badge tag-neutral">Học viên</span>
+                        <span class="tag-badge tag-neutral">Không</span>
                     }
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="HocVien" Title="Tuyển sinh & Ngành" Width="195px">
+            <RadzenDataGridColumn TItem="HocVien" Title="Quê quán" Width="100px">
                 <Template Context="hv">
-                    <div style="font-size:12.5px"><strong>@hv.TenDoiTuongTuyenSinh</strong></div>
-                    <div style="font-size:11.5px;color:var(--ink-muted)">@hv.DiaPhuongTuyenSinh • HSL @hv.HeSoLuong.ToString("0.00")</div>
+                    <span style="font-size:12px">@hv.QueQuan</span>
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="HocVien" Title="Quân trang" Width="135px">
+            <RadzenDataGridColumn TItem="HocVien" Title="Đối tượng tuyển sinh" Width="200px">
                 <Template Context="hv">
-                    <span class="num" style="font-size:12px">@hv.QuanTrang.CoQuanAo | G:@hv.QuanTrang.CoGiay | M:@hv.QuanTrang.CoMu</span>
+                    <div style="font-size:12.5px"><strong>@hv.TenDoiTuongTuyenSinh</strong></div>
+                    <div style="font-size:11.5px;color:var(--ink-muted)">tại @hv.DiaPhuongTuyenSinh</div>
                 </Template>
             </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="HocVien" Title="Tài khoản" Width="125px">
@@ -98,10 +95,13 @@
                     }
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="HocVien" Title="Thao tác hồ sơ & Tài khoản" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="285px" Sortable="false">
+            <RadzenDataGridColumn TItem="HocVien" Title="Thao tác hồ sơ & Tài khoản" Width="285px" Sortable="false">
                 <Template Context="hv">
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
-                        <RadzenButton Text="@(Phien.LaCanBoHoacAdmin || Phien.MaHocVien == hv.MaHocVien ? "Chỉnh sửa" : "Xem hồ sơ")"
+                        <RadzenButton Class="grid-action-button"
+                                      Text="@(Phien.LaCanBoHoacAdmin || Phien.MaHocVien == hv.MaHocVien ? "Chỉnh sửa" : "Xem hồ sơ")"
+                                      Title="@(Phien.LaCanBoHoacAdmin || Phien.MaHocVien == hv.MaHocVien ? "Chỉnh sửa" : "Xem hồ sơ")"
+                                      aria-label="@(Phien.LaCanBoHoacAdmin || Phien.MaHocVien == hv.MaHocVien ? "Chỉnh sửa" : "Xem hồ sơ")"
                                       Icon="edit_note"
                                       Size="ButtonSize.ExtraSmall"
                                       ButtonStyle="ButtonStyle.Secondary"
@@ -111,7 +111,10 @@
                         {
                             @if (string.IsNullOrEmpty(hv.TenDangNhap))
                             {
-                                <RadzenButton Text="Tạo tài khoản"
+                                <RadzenButton Class="grid-action-button"
+                                              Text="Tạo tài khoản"
+                                              Title="Tạo tài khoản"
+                                              aria-label="Tạo tài khoản"
                                               Icon="person_add"
                                               Size="ButtonSize.ExtraSmall"
                                               ButtonStyle="ButtonStyle.Primary"
@@ -119,7 +122,10 @@
                             }
                             else
                             {
-                                <RadzenButton Text="Đổi mật khẩu"
+                                <RadzenButton Class="grid-action-button"
+                                              Text="Đổi mật khẩu"
+                                              Title="Đổi mật khẩu"
+                                              aria-label="Đổi mật khẩu"
                                               Icon="key"
                                               Size="ButtonSize.ExtraSmall"
                                               ButtonStyle="ButtonStyle.Warning"
@@ -129,7 +135,11 @@
 
                         @if (Phien.LaAdmin || Phien.LaLanhDaoPQLHV)
                         {
-                            <RadzenButton Icon="delete_outline" aria-label="Xóa mục"
+                            <RadzenButton Class="grid-action-button"
+                                          Icon="delete_outline"
+                                          Text="Xóa học viên"
+                                          Title="Xóa học viên"
+                                          aria-label="Xóa học viên"
                                           Size="ButtonSize.ExtraSmall"
                                           ButtonStyle="ButtonStyle.Danger"
                                           Variant="Variant.Outlined"

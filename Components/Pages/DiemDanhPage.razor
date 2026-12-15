@@ -88,7 +88,7 @@
                         <div class="num" style="font-size:11px;color:var(--c-petrol)">Phép: @p.SoNghiCoPhep • Vắng: @p.SoVangKhongPhep</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Xem" Frozen="true" FrozenPosition="FrozenColumnPosition.Right" Width="68px">
+                <RadzenDataGridColumn TItem="PhienDiemDanh" Title="Xem" Width="68px">
                     <Template Context="p">
                         <RadzenButton Icon="visibility" aria-label="Xem chi tiết" Size="ButtonSize.ExtraSmall"
                                       ButtonStyle="@(phienDangXem?.MaPhien == p.MaPhien ? ButtonStyle.Primary : ButtonStyle.Light)"

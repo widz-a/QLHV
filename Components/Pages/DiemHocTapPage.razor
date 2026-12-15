@@ -148,7 +148,7 @@
                     {
                         <RadzenDataGridColumn TItem="DiemHocTap" Title="Lưu" Width="90px">
                             <Template Context="d">
-                                <RadzenButton Text="Lưu" Icon="save" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
+                                <RadzenButton Class="grid-action-button" Text="Lưu" Title="Lưu điểm" aria-label="Lưu điểm" Icon="save" Size="ButtonSize.ExtraSmall" ButtonStyle="ButtonStyle.Primary"
                                               Click="@(() => LuuMotDongDiem(d))" />
                             </Template>
                         </RadzenDataGridColumn>
